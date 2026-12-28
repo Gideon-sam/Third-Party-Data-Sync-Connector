@@ -3,6 +3,8 @@ package com.growfin.datasync.entity;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import com.growfin.datasync.entity.enums.RunStatus;
+import com.growfin.datasync.entity.enums.TriggerType;
 import java.time.Instant;
 import org.junit.jupiter.api.Test;
 

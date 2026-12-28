@@ -1,5 +1,7 @@
 package com.growfin.datasync.entity;
 
+import com.growfin.datasync.entity.enums.LocalField;
+import com.growfin.datasync.entity.enums.Transform;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

@@ -1,5 +1,7 @@
 package com.growfin.datasync.entity;
 
+import com.growfin.datasync.entity.enums.RunStatus;
+import com.growfin.datasync.entity.enums.TriggerType;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;

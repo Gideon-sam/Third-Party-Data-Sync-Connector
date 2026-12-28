@@ -1,4 +1,4 @@
-package com.growfin.datasync.entity;
+package com.growfin.datasync.entity.enums;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 
