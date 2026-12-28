@@ -1,0 +1,19 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Backend build
+target/
+
+# Frontend and E2E
+node_modules/
+dist/
+playwright-report/
+test-results/
+
+# Logs and editor files
+*.log
+.idea/
+.vscode/
+*.iml
