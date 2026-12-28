@@ -1,6 +1,22 @@
 spring:
   application:
     name: data-sync-connector
+  config:
+    # Reads the passwords from .env, started from backend/ or from the project folder
+    import:
+      - optional:file:../.env[.properties]
+      - optional:file:./.env[.properties]
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:localhost}:${MYSQL_PORT:3307}/${MYSQL_DATABASE}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true
+    username: ${MYSQL_USER}
+    password: ${MYSQL_PASSWORD}
+  jpa:
+    # Flyway creates the tables. Hibernate only checks that the entities match them
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate.jdbc.time_zone: UTC
 
 server:
   port: ${SERVER_PORT:8081}
