@@ -22,6 +22,10 @@ public class MappingController {
         this.mappingService = mappingService;
     }
 
+    // get all mapping detials
+    // external_field
+    // local field
+    // transform as list of arrays
     @GetMapping
     public List<MappingResponse> get(@PathVariable Long id) {
         return mappingService.get(id);

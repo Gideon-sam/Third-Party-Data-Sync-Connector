@@ -125,6 +125,12 @@ public class GlobalExceptionHandler {
         return reply(HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
     }
 
+    /** The partner failed, not our server. */
+    @ExceptionHandler({ TemporaryPartnerException.class, PermanentPartnerException.class })
+    public ResponseEntity<ErrorResponse> handlePartnerError(RuntimeException e) {
+        return reply(HttpStatus.BAD_GATEWAY, e.getMessage(), Map.of());
+    }
+
     /** Anything we did not expect. The details go to our log, never to the user. */
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleUnexpected(Exception e) {

@@ -36,7 +36,10 @@ public class SecurityConfig {
         return new BCryptPasswordEncoder();
     }
 
-    /** The request never reaches a controller, so GlobalExceptionHandler cannot reply. */
+    /**
+     * The request never reaches a controller, so GlobalExceptionHandler cannot
+     * reply.
+     */
     private void replyWith401(
             HttpServletRequest request, HttpServletResponse response, AuthenticationException e)
             throws IOException {
@@ -45,3 +48,13 @@ public class SecurityConfig {
         response.getWriter().write("{\"status\":401,\"message\":\"Please log in\",\"fieldErrors\":{}}");
     }
 }
+
+/*
+ * 
+ * {
+ * "status": 401,
+ * "message": "Please log in",
+ * "fieldErrors": {}
+ * }
+ * 
+ */

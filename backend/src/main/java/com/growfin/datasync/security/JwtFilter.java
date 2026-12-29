@@ -48,4 +48,9 @@ public class JwtFilter extends OncePerRequestFilter {
             log.warn("Token refused: {}", e.getClass().getSimpleName());
         }
     }
+    /*
+     * Principal: gideon
+     * Credentials: null
+     * Authorities: []
+     */
 }

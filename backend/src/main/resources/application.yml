@@ -28,6 +28,12 @@ management:
         include: health
 
 partner:
+  # http = the real partner, mock = 3 pretend users
+  client: ${PARTNER_CLIENT:http}
+  # 1 call every 1.1 seconds = under 60 calls in any minute
+  call-gap-ms: 1100
+  page-size: 100
+  timeout-seconds: 10
   # The only hosts our server may call
   allowed-hosts: ${PARTNER_ALLOWED_HOSTS:jsonplaceholder.typicode.com,localhost}
 

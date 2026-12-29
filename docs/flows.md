@@ -33,9 +33,12 @@
 
 Local fields that can be mapped: external_id, name, email, city, company, amount, joined_on.
 Transforms: none, trim, lower, to_number (only to amount), to_date (only to joined_on).
+Amount must use to_number and joined_on must use to_date.
 All times are saved in UTC.
 
 ## Login
+
+An extra feature: the spec asks for a JWT on every API, but not how to get one.
 
 - One admin user. No sign-up, no refresh token.
 - `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH` (BCrypt) and `JWT_SECRET` come from environment variables.
@@ -143,10 +146,11 @@ The timer only resends. It never marks a run FAILED.
 
 ## Flow E: test connection
 
-`ConnectionService.test(id, mappings)`: fetch page 1, take the first record, map it.
+`PreviewService`: fetch page 1, take the first record, map it.
 The request body may hold mappings that are not saved yet, so the editor can preview them.
 No body -> use the saved mappings.
-Return {original, mapped, errors}. Save nothing.
+Return {original, mapped}. `mapped` also holds the list of errors. Save nothing.
+Mappings in the body must follow the same rules as saved ones, otherwise 400.
 It must work before any mapping exists. No records -> 200 with an empty sample.
 Partner cannot be reached -> 502.
 
@@ -167,10 +171,9 @@ that were already saved are counted as unchanged, or updated if they changed.
 - URL: base_url + resource_path + `?_page=1&_limit=100`
   (works for JSONPlaceholder and for our fake partner)
 - Timeout 10 seconds. Do not follow redirects
-- Only hosts on the allowed list in the config. A host can have its own API key,
-  read from an environment variable and sent as `X-API-Key` only to that host
-- `CallSpacer`: a small class of our own that waits so calls start at least
-  1.1 seconds apart (about 54 a minute). There is only one, it is thread-safe,
+- Only hosts on the allowed list in the config.
+- `PartnerRateLimiter`: uses Resilience4j to allow 1 call every 1.1 seconds
+  (about 54 a minute). There is only one, it is thread-safe,
   and /test and all 3 workers share it
 - Throws `TemporaryPartnerException` or `PermanentPartnerException`
 

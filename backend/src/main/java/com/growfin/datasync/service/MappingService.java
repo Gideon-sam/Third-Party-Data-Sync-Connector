@@ -95,8 +95,8 @@ public class MappingService {
     //
     /*
      * Partner field Local field
-     * email email
-     * work_email email --> exception
+     * email-email
+     * work_email-email --> exception
      * 
      */
 
@@ -136,7 +136,7 @@ public class MappingService {
      * 
      * 
      */
-    private void checkRows(List<MappingRequest> rows, String keyField) {
+    public void checkRows(List<MappingRequest> rows, String keyField) {
         Set<LocalField> usedFields = new HashSet<>();
         for (MappingRequest row : rows) {
             if (!usedFields.add(row.localField())) {
@@ -158,6 +158,12 @@ public class MappingService {
         }
         if (row.transform() == Transform.TO_DATE && row.localField() != LocalField.JOINED_ON) {
             throw new InvalidMappingException("to_date can only be used for joined_on");
+        }
+        if (row.localField() == LocalField.AMOUNT && row.transform() != Transform.TO_NUMBER) {
+            throw new InvalidMappingException("amount must use to_number");
+        }
+        if (row.localField() == LocalField.JOINED_ON && row.transform() != Transform.TO_DATE) {
+            throw new InvalidMappingException("joined_on must use to_date");
         }
     }
 

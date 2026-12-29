@@ -178,6 +178,34 @@ class MappingServiceTest {
     }
 
     @Test
+    void amountWithoutToNumberIsRefused() {
+        // given
+        List<MappingRequest> rows =
+                List.of(ID_ROW, new MappingRequest("total", LocalField.AMOUNT, Transform.NONE));
+
+        // when
+        InvalidMappingException error =
+                assertThrows(InvalidMappingException.class, () -> service.save(2L, rows));
+
+        // then
+        assertEquals("amount must use to_number", error.getMessage());
+    }
+
+    @Test
+    void joinedOnWithoutToDateIsRefused() {
+        // given
+        List<MappingRequest> rows =
+                List.of(ID_ROW, new MappingRequest("since", LocalField.JOINED_ON, Transform.NONE));
+
+        // when
+        InvalidMappingException error =
+                assertThrows(InvalidMappingException.class, () -> service.save(2L, rows));
+
+        // then
+        assertEquals("joined_on must use to_date", error.getMessage());
+    }
+
+    @Test
     void toNumberForAmountAndToDateForJoinedOnAreSaved() {
         // given
         List<MappingRequest> rows = List.of(

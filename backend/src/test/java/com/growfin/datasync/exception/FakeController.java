@@ -50,6 +50,11 @@ class FakeController {
         throw new KeyFieldLockedException(2L);
     }
 
+    @GetMapping("/fake/partner-down")
+    void partnerDown() {
+        throw new TemporaryPartnerException("The partner did not answer in time");
+    }
+
     @GetMapping("/fake/crash")
     void crash() {
         throw new IllegalStateException("secret detail");

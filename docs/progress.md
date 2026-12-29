@@ -2,14 +2,14 @@
 
 Last updated: Dec 29, 2026
 
-**Next step:** Phase 3: `PartnerClient` and `MockPartnerClient`.
+**Next step:** Phase 4, step 1: the RabbitMQ queues and `SyncService`.
 
 ## Phases
 
 - [x] 0. Setup: Spring Boot, MySQL and RabbitMQ in Docker, Git
 - [x] 1. Database and errors: tables, entities, repositories, `GlobalExceptionHandler`
 - [x] 2. Login and settings: connection API, mapping API, JWT login
-- [ ] 3. Partner and mapping: `PartnerClient`, `CallSpacer`, `FieldMapper`, `/test`
+- [x] 3. Partner and mapping: `PartnerClient`, `PartnerRateLimiter`, `FieldMapper`, `/test`
 - [ ] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
 - [ ] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
 - [ ] 6. React: login page and four screens
@@ -54,7 +54,9 @@ When things break
 - [ ] Never more than 60 partner calls in a minute
 
 Quality
-- [ ] History filters are fast with 100,000+ runs
-- [ ] All tests pass, 80%+ coverage, 60%+ PIT score
-- [ ] Playwright passes 3 times in a row
+- [ ] The seed script loads 100,000+ sync runs and 100,000+ synced records
+- [ ] History filters are fast with that data
+- [ ] All tests pass, 80%+ line coverage, 60%+ PIT score on the service layer
+- [ ] Every API has integration tests, failures included
+- [ ] Playwright (key flow and history filters) passes 3 times in a row, with no fixed sleeps
 - [ ] Everything runs from a fresh clone using only the README

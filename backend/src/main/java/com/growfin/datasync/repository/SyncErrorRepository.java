@@ -7,5 +7,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface SyncErrorRepository extends JpaRepository<SyncError, Long> {
 
+    // get 1 page's error and newest first
     Page<SyncError> findByRunIdOrderByIdDesc(Long runId, Pageable pageable);
 }

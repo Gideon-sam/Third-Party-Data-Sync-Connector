@@ -170,6 +170,19 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    void partnerErrorGives502() throws Exception {
+        // given
+        String url = "/fake/partner-down";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(502, response.getStatus());
+        assertTrue(response.getContentAsString().contains("The partner did not answer in time"));
+    }
+
+    @Test
     void unexpectedErrorGives500WithoutDetails() throws Exception {
         // given
         String url = "/fake/crash";
