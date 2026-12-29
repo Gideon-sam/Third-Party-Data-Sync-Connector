@@ -69,7 +69,11 @@ public class SyncRun {
         this.jobSeq = 1;
     }
 
-    /** Adds the counts of one saved page. A saved page also ends a series of failures. */
+    /**
+     * Adds the counts of one saved page. A saved page also ends a series of
+     * failures.
+     */
+    // runs after a page is saved and processed
     public void pageSaved(int page, int created, int updated, int unchanged, int failed, Instant now) {
         this.created += created;
         this.updated += updated;

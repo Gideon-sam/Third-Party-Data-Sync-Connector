@@ -8,11 +8,13 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
@@ -31,16 +33,55 @@ public class GlobalExceptionHandler {
         }
         return reply(HttpStatus.BAD_REQUEST, "Please check the form", fieldErrors);
     }
+    /*
+     * {
+     * "name": "",
+     * "baseUrl": ""
+     * }
+     * /*{ response to react is
+     * 
+     * "status": 400,
+     * "message": "Please check the form",
+     * "fieldErrors": {
+     * "name": "must not be blank",
+     * "baseUrl": "must not be blank"
+     * }
+     * }
+     */
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ErrorResponse> handleUnreadableBody(HttpMessageNotReadableException e) {
         return reply(HttpStatus.BAD_REQUEST, "The request body is missing or not valid", Map.of());
     }
 
-    /** For example /api/connections/abc, where a number is needed. */
+    /*
+     * {
+     * "name": "John",
+     * "email":
+     * }
+     * 
+     * -------------------------------------
+     * /** For example /api/connections/abc, where a number is needed.
+     */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleWrongType(MethodArgumentTypeMismatchException e) {
         return reply(HttpStatus.BAD_REQUEST, "Please check the request", Map.of(e.getName(), "is not valid"));
+    }
+
+    /** A value in the URL breaks a rule, for example ?size=500. */
+    @ExceptionHandler(HandlerMethodValidationException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidParameter(HandlerMethodValidationException e) {
+        Map<String, String> fieldErrors = new LinkedHashMap<>();
+        for (ParameterValidationResult result : e.getParameterValidationResults()) {
+            String name = result.getMethodParameter().getParameterName();
+            fieldErrors.put(name, result.getResolvableErrors().get(0).getDefaultMessage());
+        }
+        return reply(HttpStatus.BAD_REQUEST, "Please check the request", fieldErrors);
+    }
+
+    @ExceptionHandler(InvalidConnectionException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidConnection(InvalidConnectionException e) {
+        return reply(HttpStatus.BAD_REQUEST, "Please check the form", Map.of(e.getField(), e.getMessage()));
     }
 
     @ExceptionHandler(InvalidMappingException.class)
@@ -48,7 +89,7 @@ public class GlobalExceptionHandler {
         return reply(HttpStatus.BAD_REQUEST, e.getMessage(), Map.of());
     }
 
-    @ExceptionHandler({ConnectionNotFoundException.class, RunNotFoundException.class})
+    @ExceptionHandler({ ConnectionNotFoundException.class, RunNotFoundException.class })
     public ResponseEntity<ErrorResponse> handleNotFound(RuntimeException e) {
         return reply(HttpStatus.NOT_FOUND, e.getMessage(), Map.of());
     }
@@ -57,19 +98,24 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErrorResponse> handleUnknownUrl(NoResourceFoundException e) {
         return reply(HttpStatus.NOT_FOUND, "This URL does not exist", Map.of());
     }
+    // ---------------------
+    // GET /api/connections -> accepted
+    // DELETE /api/connections -> exception
 
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleWrongMethod(HttpRequestMethodNotSupportedException e) {
         return reply(HttpStatus.METHOD_NOT_ALLOWED, e.getMethod() + " is not allowed for this URL", Map.of());
     }
 
+    // -------------
+    // Content-Type: text/plain -> exception but needs application.json
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ErrorResponse> handleWrongMediaType(HttpMediaTypeNotSupportedException e) {
         return reply(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Please send JSON", Map.of());
     }
 
-    @ExceptionHandler(SyncAlreadyRunningException.class)
-    public ResponseEntity<ErrorResponse> handleConflict(SyncAlreadyRunningException e) {
+    @ExceptionHandler({ SyncAlreadyRunningException.class, KeyFieldLockedException.class })
+    public ResponseEntity<ErrorResponse> handleConflict(RuntimeException e) {
         return reply(HttpStatus.CONFLICT, e.getMessage(), Map.of());
     }
 

@@ -9,8 +9,14 @@ import org.springframework.data.jpa.repository.Query;
 
 public interface ConnectionRepository extends JpaRepository<Connection, Long> {
 
-    /** SELECT ... FOR UPDATE: others asking for the same row must wait until our transaction ends. */
+    /**
+     * SELECT ... FOR UPDATE: others asking for the same row must wait until our
+     * transaction ends.
+     */
+
+    // lock the row daa samuelluhh
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select c from Connection c where c.id = :id")
+    // called by SyncService.startsync() and ConnectionService.delete()
     Optional<Connection> findByIdForUpdate(Long id);
 }

@@ -1,8 +1,9 @@
 package com.growfin.datasync.repository;
 
-import static org.assertj.core.api.Assertions.assertThat;
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
-import static org.assertj.core.api.Assertions.tuple;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.growfin.datasync.TestContainersConfig;
 import com.growfin.datasync.entity.Connection;
@@ -16,6 +17,7 @@ import com.growfin.datasync.entity.enums.Transform;
 import com.growfin.datasync.entity.enums.TriggerType;
 import java.time.Instant;
 import java.util.List;
+import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -52,110 +54,202 @@ class RepositoryTest {
 
     @Test
     void connectionIsReadBackAsSaved() {
-        Connection saved = connections.findById(connectionId).orElseThrow();
-        saved.setLastSyncAt(NOW);
+        // given
+        Connection connection = newConnection("Ravi Shop");
+        connection.setLastSyncAt(NOW);
+        Long id = connections.save(connection).getId();
         flushAndClear();
 
-        Connection found = connections.findById(connectionId).orElseThrow();
-        assertThat(found.getName()).isEqualTo("First");
-        assertThat(found.getExternalKeyField()).isEqualTo("id");
-        assertThat(found.isActive()).isTrue();
-        assertThat(found.getLastSyncAt()).isEqualTo(NOW);
+        // when
+        Connection found = connections.findById(id).orElseThrow();
+
+        // then
+        assertEquals("Ravi Shop", found.getName());
+        assertEquals("id", found.getExternalKeyField());
+        assertTrue(found.isActive());
+        assertEquals(NOW, found.getLastSyncAt());
     }
 
     @Test
     void lockQueryFindsTheConnection() {
-        assertThat(connections.findByIdForUpdate(connectionId)).isPresent();
-        assertThat(connections.findByIdForUpdate(-1L)).isEmpty();
+        // given
+        Long id = connectionId;
+
+        // when
+        Optional<Connection> found = connections.findByIdForUpdate(id);
+
+        // then
+        assertTrue(found.isPresent());
     }
 
     @Test
-    void mappingsCanBeReplacedInOneTransaction() {
+    void lockQueryFindsNothingForUnknownId() {
+        // given
+        Long unknownId = -1L;
+
+        // when
+        Optional<Connection> found = connections.findByIdForUpdate(unknownId);
+
+        // then
+        assertTrue(found.isEmpty());
+    }
+
+    @Test
+    void oldMappingCanBeReplacedByNewOne() {
+        // given
         mappings.save(new FieldMapping(connectionId, "email", LocalField.EMAIL, Transform.NONE));
-        mappings.save(new FieldMapping(otherConnectionId, "email", LocalField.EMAIL, Transform.NONE));
         flushAndClear();
 
+        // when
         mappings.deleteByConnectionId(connectionId);
         mappings.save(new FieldMapping(connectionId, "contact.email", LocalField.EMAIL, Transform.LOWER));
         flushAndClear();
 
+        // then
         List<FieldMapping> found = mappings.findByConnectionIdOrderById(connectionId);
-        assertThat(found).hasSize(1);
-        assertThat(found.get(0).getExternalField()).isEqualTo("contact.email");
-        assertThat(found.get(0).getTransform()).isEqualTo(Transform.LOWER);
-        assertThat(mappings.findByConnectionIdOrderById(otherConnectionId)).hasSize(1);
+        assertEquals(1, found.size());
+        assertEquals("contact.email", found.get(0).getExternalField());
+        assertEquals(Transform.LOWER, found.get(0).getTransform());
+    }
+
+    @Test
+    void deletingMappingsKeepsOtherConnectionsMappings() {
+        // given
+        mappings.save(new FieldMapping(otherConnectionId, "email", LocalField.EMAIL, Transform.NONE));
+        flushAndClear();
+
+        // when
+        mappings.deleteByConnectionId(connectionId);
+
+        // then
+        assertEquals(1, mappings.findByConnectionIdOrderById(otherConnectionId).size());
     }
 
     @Test
     void recordsAreFoundOnlyForTheirOwnConnection() {
+        // given
         records.save(newRecord(connectionId, "7"));
         records.save(newRecord(connectionId, "8"));
         records.save(newRecord(otherConnectionId, "7"));
         flushAndClear();
 
-        assertThat(records.findByConnectionIdAndExternalIdIn(connectionId, List.of("7", "99")))
-                .extracting(SyncedRecord::getConnectionId, SyncedRecord::getExternalId)
-                .containsExactly(tuple(connectionId, "7"));
-        assertThat(records.existsByConnectionId(connectionId)).isTrue();
-        assertThat(records.existsByConnectionId(-1L)).isFalse();
+        // when
+        List<SyncedRecord> found = records.findByConnectionIdAndExternalIdIn(connectionId, List.of("7", "99"));
+
+        // then
+        assertEquals(1, found.size());
+        assertEquals("7", found.get(0).getExternalId());
+        assertEquals(connectionId, found.get(0).getConnectionId());
+    }
+
+    @Test
+    void connectionWithARecordHasRecords() {
+        // given
+        records.save(newRecord(connectionId, "7"));
+
+        // when
+        boolean first = records.existsByConnectionId(connectionId);
+        boolean second = records.existsByConnectionId(otherConnectionId);
+
+        // then
+        assertTrue(first);
+        assertFalse(second);
     }
 
     @Test
     void upperAndLowerCaseIdsAreDifferentRecords() {
+        // given
         records.save(newRecord(connectionId, "E12"));
-        records.saveAndFlush(newRecord(connectionId, "e12"));
+        records.save(newRecord(connectionId, "e12"));
+        flushAndClear();
 
-        assertThat(records.findByConnectionIdAndExternalIdIn(connectionId, List.of("e12"))).hasSize(1);
+        // when
+        List<SyncedRecord> found = records.findByConnectionIdAndExternalIdIn(connectionId, List.of("e12"));
+
+        // then
+        assertEquals(1, found.size());
+        assertEquals("e12", found.get(0).getExternalId());
     }
 
     @Test
     void sameExternalIdTwiceIsRefused() {
+        // given
         records.saveAndFlush(newRecord(connectionId, "7"));
 
-        assertThatThrownBy(() -> records.saveAndFlush(newRecord(connectionId, "7")))
-                .isInstanceOf(DataIntegrityViolationException.class);
+        // when
+        SyncedRecord copy = newRecord(connectionId, "7");
+
+        // then
+        assertThrows(DataIntegrityViolationException.class, () -> records.saveAndFlush(copy));
     }
 
     @Test
-    void runningRunIsFoundUntilItEnds() {
-        SyncRun run = runs.save(new SyncRun(connectionId, TriggerType.MANUAL, NOW));
-        assertThat(runs.existsByConnectionIdAndStatus(connectionId, RunStatus.RUNNING)).isTrue();
-        assertThat(runs.existsByConnectionIdAndStatus(otherConnectionId, RunStatus.RUNNING)).isFalse();
+    void runningRunIsFound() {
+        // given
+        runs.save(new SyncRun(connectionId, TriggerType.MANUAL, NOW));
 
+        // when
+        boolean first = runs.existsByConnectionIdAndStatus(connectionId, RunStatus.RUNNING);
+        boolean second = runs.existsByConnectionIdAndStatus(otherConnectionId, RunStatus.RUNNING);
+
+        // then
+        assertTrue(first);
+        assertFalse(second);
+    }
+
+    @Test
+    void doneRunIsNotFoundAsRunning() {
+        // given
+        SyncRun run = runs.save(new SyncRun(connectionId, TriggerType.MANUAL, NOW));
         run.markDone(NOW);
-        assertThat(runs.existsByConnectionIdAndStatus(connectionId, RunStatus.RUNNING)).isFalse();
+
+        // when
+        boolean running = runs.existsByConnectionIdAndStatus(connectionId, RunStatus.RUNNING);
+
+        // then
+        assertFalse(running);
     }
 
     @Test
     void errorsAreReadInPagesNewestFirst() {
+        // given
         Long runId = runs.save(new SyncRun(connectionId, TriggerType.MANUAL, NOW)).getId();
         errors.save(new SyncError(runId, "1", "first"));
         errors.save(new SyncError(runId, null, "second"));
         errors.save(new SyncError(runId, "3", "third"));
 
+        // when: the first page, 2 errors per page
         Page<SyncError> page = errors.findByRunIdOrderByIdDesc(runId, PageRequest.of(0, 2));
-        assertThat(page.getTotalElements()).isEqualTo(3);
-        assertThat(page.getContent()).extracting(SyncError::getMessage).containsExactly("third", "second");
+
+        // then
+        assertEquals(3, page.getTotalElements());
+        assertEquals(2, page.getContent().size());
+        assertEquals("third", page.getContent().get(0).getMessage());
+        assertEquals("second", page.getContent().get(1).getMessage());
     }
 
     @Test
     void deletingAConnectionDeletesEverythingItOwns() {
+        // given
         mappings.save(new FieldMapping(connectionId, "id", LocalField.EXTERNAL_ID, Transform.NONE));
         records.save(newRecord(connectionId, "7"));
         Long runId = runs.save(new SyncRun(connectionId, TriggerType.SCHEDULED, NOW)).getId();
         errors.save(new SyncError(runId, "8", "bad value"));
         flushAndClear();
 
+        // when
         connections.deleteById(connectionId);
         flushAndClear();
 
-        assertThat(mappings.count()).isZero();
-        assertThat(records.count()).isZero();
-        assertThat(runs.count()).isZero();
-        assertThat(errors.count()).isZero();
-        assertThat(connections.existsById(otherConnectionId)).isTrue();
+        // then
+        assertEquals(0, mappings.count());
+        assertEquals(0, records.count());
+        assertEquals(0, runs.count());
+        assertEquals(0, errors.count());
+        assertTrue(connections.existsById(otherConnectionId));
     }
 
+    /** Sends our changes to MySQL and forgets them, so the next read really asks MySQL. */
     private void flushAndClear() {
         entityManager.flush();
         entityManager.clear();

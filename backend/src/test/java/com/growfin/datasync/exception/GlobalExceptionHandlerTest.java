@@ -1,121 +1,189 @@
 package com.growfin.datasync.exception;
 
-import static org.hamcrest.Matchers.containsString;
-import static org.hamcrest.Matchers.not;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
-import jakarta.validation.Valid;
-import jakarta.validation.constraints.NotBlank;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.RequestBuilder;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RestController;
 
 class GlobalExceptionHandlerTest {
 
+    // Sends requests to FakeController without starting a real server
     private final MockMvc mvc = MockMvcBuilders.standaloneSetup(new FakeController())
             .setControllerAdvice(new GlobalExceptionHandler())
             .build();
 
     @Test
-    void wrongFieldGives400WithTheFieldName() throws Exception {
-        mvc.perform(post("/fake").contentType(MediaType.APPLICATION_JSON).content("{\"name\":\"\"}"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.status").value(400))
-                .andExpect(jsonPath("$.message").value("Please check the form"))
-                .andExpect(jsonPath("$.fieldErrors.name").value("must not be empty"));
+    void emptyNameGives400WithTheFieldName() throws Exception {
+        // given
+        String json = "{\"name\":\"\"}";
+
+        // when
+        MockHttpServletResponse response = send(
+                post("/fake").contentType(MediaType.APPLICATION_JSON).content(json));
+
+        // then
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"status\":400"));
+        assertTrue(response.getContentAsString().contains("Please check the form"));
+        assertTrue(response.getContentAsString().contains("\"name\":\"must not be empty\""));
     }
 
     @Test
     void brokenJsonGives400() throws Exception {
-        mvc.perform(post("/fake").contentType(MediaType.APPLICATION_JSON).content("{broken"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("The request body is missing or not valid"));
+        // given
+        String json = "{broken";
+
+        // when
+        MockHttpServletResponse response = send(
+                post("/fake").contentType(MediaType.APPLICATION_JSON).content(json));
+
+        // then
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("The request body is missing or not valid"));
     }
 
     @Test
     void textInsteadOfNumberGives400() throws Exception {
-        mvc.perform(get("/fake/abc"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.fieldErrors.id").value("is not valid"));
+        // given
+        String url = "/fake/number/abc";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"id\":\"is not valid\""));
     }
 
     @Test
     void invalidMappingGives400() throws Exception {
-        mvc.perform(get("/fake/400"))
-                .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.message").value("The key field is not mapped"));
+        // given
+        String url = "/fake/bad-mapping";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("The key field is not mapped"));
     }
 
     @Test
-    void unknownConnectionAndRunGive404() throws Exception {
-        mvc.perform(get("/fake/404"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Connection 404 not found"))
-                .andExpect(jsonPath("$.fieldErrors").isEmpty());
-        mvc.perform(get("/fake/405"))
-                .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.message").value("Run 405 not found"));
+    void unknownConnectionGives404() throws Exception {
+        // given
+        String url = "/fake/no-connection";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(404, response.getStatus());
+        assertTrue(response.getContentAsString().contains("Connection 99 not found"));
+        assertTrue(response.getContentAsString().contains("\"fieldErrors\":{}"));
+    }
+
+    @Test
+    void unknownRunGives404() throws Exception {
+        // given
+        String url = "/fake/no-run";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(404, response.getStatus());
+        assertTrue(response.getContentAsString().contains("Run 99 not found"));
     }
 
     @Test
     void runningSyncGives409() throws Exception {
-        mvc.perform(get("/fake/409"))
-                .andExpect(status().isConflict())
-                .andExpect(jsonPath("$.message").value("A sync is already running for connection 409"));
+        // given
+        String url = "/fake/already-running";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(409, response.getStatus());
+        assertTrue(response.getContentAsString().contains("A sync is already running for connection 2"));
+    }
+
+    @Test
+    void hostNotAllowedGives400WithTheFieldName() throws Exception {
+        // given
+        String url = "/fake/bad-host";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(400, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"baseUrl\":\"this host is not allowed\""));
+    }
+
+    @Test
+    void lockedKeyFieldGives409() throws Exception {
+        // given
+        String url = "/fake/key-locked";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(409, response.getStatus());
+        assertTrue(response.getContentAsString().contains("The key field of connection 2 cannot change"));
     }
 
     @Test
     void wrongMethodGives405() throws Exception {
-        mvc.perform(get("/fake"))
-                .andExpect(status().isMethodNotAllowed())
-                .andExpect(jsonPath("$.status").value(405));
+        // given: /fake accepts only POST
+        String url = "/fake";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(405, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"status\":405"));
     }
 
     @Test
-    void wrongMediaTypeGives415() throws Exception {
-        mvc.perform(post("/fake").contentType(MediaType.TEXT_PLAIN).content("hello"))
-                .andExpect(status().isUnsupportedMediaType())
-                .andExpect(jsonPath("$.message").value("Please send JSON"));
+    void plainTextInsteadOfJsonGives415() throws Exception {
+        // given
+        String text = "hello";
+
+        // when
+        MockHttpServletResponse response = send(
+                post("/fake").contentType(MediaType.TEXT_PLAIN).content(text));
+
+        // then
+        assertEquals(415, response.getStatus());
+        assertTrue(response.getContentAsString().contains("Please send JSON"));
     }
 
     @Test
     void unexpectedErrorGives500WithoutDetails() throws Exception {
-        mvc.perform(get("/fake/500"))
-                .andExpect(status().isInternalServerError())
-                .andExpect(jsonPath("$.message").value("Something went wrong, try again"))
-                .andExpect(content().string(not(containsString("secret detail"))));
+        // given
+        String url = "/fake/crash";
+
+        // when
+        MockHttpServletResponse response = send(get(url));
+
+        // then
+        assertEquals(500, response.getStatus());
+        assertTrue(response.getContentAsString().contains("Something went wrong, try again"));
+        assertFalse(response.getContentAsString().contains("secret detail"));
     }
 
-    /** Exists only in this test, to cause each error. */
-    @RestController
-    static class FakeController {
-
-        record Form(@NotBlank(message = "must not be empty") String name) {
-        }
-
-        @PostMapping("/fake")
-        void save(@Valid @RequestBody Form form) {
-        }
-
-        @GetMapping("/fake/{id}")
-        void fail(@PathVariable("id") Long id) {
-            switch (id.intValue()) {
-                case 400 -> throw new InvalidMappingException("The key field is not mapped");
-                case 404 -> throw new ConnectionNotFoundException(id);
-                case 405 -> throw new RunNotFoundException(id);
-                case 409 -> throw new SyncAlreadyRunningException(id);
-                default -> throw new IllegalStateException("secret detail");
-            }
-        }
+    private MockHttpServletResponse send(RequestBuilder request) throws Exception {
+        return mvc.perform(request).andReturn().getResponse();
     }
 }

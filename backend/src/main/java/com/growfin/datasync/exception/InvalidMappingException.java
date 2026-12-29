@@ -6,3 +6,13 @@ public class InvalidMappingException extends RuntimeException {
         super(message);
     }
 }
+
+/*
+ * {
+ * "externalField": "id",
+ * "localField": "name",
+ * "transform": "none"
+ * }
+ */
+
+// but it needs external_id -> so errr

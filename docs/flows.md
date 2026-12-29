@@ -79,6 +79,8 @@ A connection with active = false can still be synced by hand. Only the timer ign
 5. `FieldMapper.map` each record. A bad value, a missing ID or a value that is too long
    becomes a sync_error for that record only. The others continue
 6. `RecordWriter.savePage`, in one transaction:
+   - first lock the run row and check: still RUNNING, same job_seq as our job, and
+     page = last_page + 1. If not, another worker has this run: stop and save nothing
    - read existing records for all external IDs of the page with one query
    - not there -> insert (created); different -> update (updated); same -> nothing (unchanged)
    - compare numbers with compareTo, so 5 and 5.00 are the same
@@ -94,7 +96,8 @@ A connection with active = false can still be synced by hand. Only the timer ign
 - `savePage` is in its own class, because @Transactional does not work
   when a method calls another method in the same class.
 - Use Spring's automatic ACK: normal return = ACK, exception = the job comes back.
-- One worker, taking one job at a time.
+- Three workers (`concurrency: 3`), each taking one job at a time (`prefetch: 1`), so
+  3 connections can sync together. This is for fairness, not speed: they share the call limit.
 
 ## Flow C: something fails
 
@@ -126,7 +129,11 @@ Messages in `sync.dlq` are only for checking. They expire after 7 days.
 
 ## Flow D: the timer, every minute
 
-`SyncScheduler`, with a try/catch around each connection and each run:
+One Quartz job, `SyncTimerJob`, for all connections (set up in `QuartzConfig`). Quartz keeps
+its trigger in memory, because the interval and last_sync_at are already in our tables.
+`@DisallowConcurrentExecution`: a slow check never overlaps the next one.
+
+With a try/catch around each connection and each run:
 1. Active connections with a mapped key field, not RUNNING, that never synced or where
    last_sync_at + interval has passed -> `startSync(id, SCHEDULED)`. Skip if already running
 2. RUNNING runs with no progress for 5 minutes -> job_seq + 1, last_progress_at = now,
@@ -163,7 +170,8 @@ that were already saved are counted as unchanged, or updated if they changed.
 - Only hosts on the allowed list in the config. A host can have its own API key,
   read from an environment variable and sent as `X-API-Key` only to that host
 - `CallSpacer`: a small class of our own that waits so calls start at least
-  1.1 seconds apart (about 54 a minute). /test and sync share it
+  1.1 seconds apart (about 54 a minute). There is only one, it is thread-safe,
+  and /test and all 3 workers share it
 - Throws `TemporaryPartnerException` or `PermanentPartnerException`
 
 ## Fake partner
@@ -206,8 +214,9 @@ Every API needs a JWT except `/actuator/health` and `POST /api/auth/login`.
   `from` and `to` are UTC dates, and `to` includes that whole day
 - DELETE takes the connection lock first. 409 while a sync is running.
   Otherwise delete its records, runs, errors and mappings too
-- 409 if the key field is changed after records exist
-- Connection checks: name not empty, http or https URL, host on the allowed list, interval at least 5
+- 409 if the key field is changed after records exist, or while a sync is running
+- Connection checks: name not empty, http or https URL, host on the allowed list,
+  resource path starts with /, interval at least 5
 - Mapping checks: each local field once, exactly one mapping to external_id, and it uses the key field
 - Errors always look like {"status":400,"message":"...","fieldErrors":{"baseUrl":"..."}}.
   Never a stack trace
@@ -222,6 +231,7 @@ While a sync runs, React asks for GET /api/runs/{id} every 2 seconds.
 ## Settings (in application.yml)
 
 page size 100, time between calls 1.1s, partner timeout 10s, max retries 3,
-max pages 1000 (100,000 records, about 18 minutes), timer 1 minute, stuck after 5 minutes.
+max pages 1000 (100,000 records, about 18 minutes alone, about 55 when 3 syncs share the limit),
+workers 3, prefetch 1, timer 1 minute, stuck after 5 minutes.
 RabbitMQ `consumer_timeout` = 2 hours, because the default of about 30 minutes
 is too short for a very long sync.
