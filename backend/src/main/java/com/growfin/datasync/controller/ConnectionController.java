@@ -34,13 +34,13 @@ public class ConnectionController {
     public ConnectionResponse create(@Valid @RequestBody ConnectionRequest request) {
         return connectionService.create(request);
     }
+    // JSON-> connectionequest object
 
     /** PagedModel gives the list plus the page details, such as totalPages. */
     @GetMapping
     public PagedModel<ConnectionResponse> list(
             @RequestParam(defaultValue = "0") @Min(value = 0, message = "must be at least 0") int page,
-            @RequestParam(defaultValue = "20") @Min(value = 1, message = "must be at least 1")
-            @Max(value = 100, message = "must be at most 100") int size) {
+            @RequestParam(defaultValue = "20") @Min(value = 1, message = "must be at least 1") @Max(value = 100, message = "must be at most 100") int size) {
         return new PagedModel<>(connectionService.list(page, size));
     }
 

@@ -36,6 +36,7 @@ public class ConnectionService {
         this.urlChecker = urlChecker;
     }
 
+    // create connection
     public ConnectionResponse create(ConnectionRequest request) {
         urlChecker.check(request.baseUrl(), request.resourcePath());
         Connection connection = new Connection();
@@ -59,6 +60,7 @@ public class ConnectionService {
     public ConnectionResponse update(Long id, ConnectionRequest request) {
         urlChecker.check(request.baseUrl(), request.resourcePath());
         Connection connection = lock(id);
+        // if external_id = id ---> external_id = customer_id
         if (!connection.getExternalKeyField().equals(request.externalKeyField())) {
             checkKeyFieldCanChange(id);
         }
@@ -66,7 +68,10 @@ public class ConnectionService {
         return toResponse(connectionRepository.save(connection));
     }
 
-    /** MySQL also deletes its mappings, records, runs and errors (ON DELETE CASCADE). */
+    /**
+     * MySQL also deletes its mappings, records, runs and errors (ON DELETE
+     * CASCADE).
+     */
     @Transactional
     public void delete(Long id) {
         Connection connection = lock(id);
@@ -75,6 +80,7 @@ public class ConnectionService {
     }
 
     /** While we hold the lock, no new sync can start for this connection. */
+    // pessimistic lock
     private Connection lock(Long id) {
         return connectionRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ConnectionNotFoundException(id));

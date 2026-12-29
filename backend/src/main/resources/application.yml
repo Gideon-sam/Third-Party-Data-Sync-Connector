@@ -30,3 +30,9 @@ management:
 partner:
   # The only hosts our server may call
   allowed-hosts: ${PARTNER_ALLOWED_HOSTS:jsonplaceholder.typicode.com,localhost}
+
+security:
+  # Signs the login tokens. No default on purpose: the app must not start without it
+  jwt-secret: ${JWT_SECRET}
+  admin-username: ${ADMIN_USERNAME}
+  admin-password-hash: ${ADMIN_PASSWORD_HASH}

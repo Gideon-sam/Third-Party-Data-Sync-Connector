@@ -199,7 +199,7 @@ Every API needs a JWT except `/actuator/health` and `POST /api/auth/login`.
 | POST /api/auth/login | 200 {token} | 401 |
 | GET, POST /api/connections | 200, 201 | |
 | GET, PUT, DELETE /api/connections/{id} | 200, 200, 204 | 409, see below |
-| GET, PUT /api/connections/{id}/mappings | 200 | |
+| GET, PUT /api/connections/{id}/mappings | 200 | PUT: 400, 409 while a sync is running |
 | POST /api/connections/{id}/test | 200 | 502 |
 | POST /api/connections/{id}/sync | 202 | 400, 409 |
 | GET /api/runs | 200 | 400 for a bad filter |
@@ -217,7 +217,8 @@ Every API needs a JWT except `/actuator/health` and `POST /api/auth/login`.
 - 409 if the key field is changed after records exist, or while a sync is running
 - Connection checks: name not empty, http or https URL, host on the allowed list,
   resource path starts with /, interval at least 5
-- Mapping checks: each local field once, exactly one mapping to external_id, and it uses the key field
+- Mapping checks: each local field once, exactly one mapping to external_id, and it uses the key field.
+  PUT takes the connection lock first, so one sync never uses two sets of mappings
 - Errors always look like {"status":400,"message":"...","fieldErrors":{"baseUrl":"..."}}.
   Never a stack trace
 

@@ -26,11 +26,15 @@ public class FieldMapping {
     /** A path in the partner's JSON, such as "email" or "address.city". */
     private String externalField;
 
-    // Our column is VARCHAR. Without JdbcTypeCode, Hibernate expects a MySQL ENUM column
+    // Our column is VARCHAR. Without JdbcTypeCode, Hibernate expects a MySQL ENUM
+    // column
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private LocalField localField;
 
+    // forces Hibernate to store the enum's text
+    // name directly in a standard database VARCHAR
+    // column
     @Enumerated(EnumType.STRING)
     @JdbcTypeCode(SqlTypes.VARCHAR)
     private Transform transform;

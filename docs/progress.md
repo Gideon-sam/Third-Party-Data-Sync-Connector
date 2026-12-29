@@ -2,13 +2,13 @@
 
 Last updated: Dec 29, 2026
 
-**Next step:** Phase 2, step 4: mapping DTOs, `MappingService`, `MappingController`. The connection API is done.
+**Next step:** Phase 3: `PartnerClient` and `MockPartnerClient`.
 
 ## Phases
 
 - [x] 0. Setup: Spring Boot, MySQL and RabbitMQ in Docker, Git
 - [x] 1. Database and errors: tables, entities, repositories, `GlobalExceptionHandler`
-- [ ] 2. Login and settings: connection API, mapping API, JWT login
+- [x] 2. Login and settings: connection API, mapping API, JWT login
 - [ ] 3. Partner and mapping: `PartnerClient`, `CallSpacer`, `FieldMapper`, `/test`
 - [ ] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
 - [ ] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
@@ -23,6 +23,8 @@ Last updated: Dec 29, 2026
 - Backend port 8081, MySQL port 3307 (8080 and 3306 are used by other programs on this laptop)
 - Run the tests: `mvn test` in `backend/`. They start their own temporary MySQL
 - Never edit `V1__create_tables.sql`. Add a `V2__...sql` file instead
+- `.env` has the admin password as a BCrypt hash. Its `$` signs confuse Docker Compose, so in
+  Phase 8 give it to the backend container with `env_file` and `format: raw`
 
 ## Still to prove
 

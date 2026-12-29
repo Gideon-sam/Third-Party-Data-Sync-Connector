@@ -6,7 +6,11 @@ import java.util.List;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 
-/** Without this, a user could make our server call any address, even private ones. */
+/**
+ * Without this, a user could make our server call any address, even private
+ * ones.
+ */
+// url valid ? and url safe ?
 @Component
 public class UrlChecker {
 
@@ -25,7 +29,8 @@ public class UrlChecker {
         if (!allowedHosts.contains(readHost(url))) {
             throw new InvalidConnectionException("baseUrl", "this host is not allowed");
         }
-        // baseUrl + ".evil.com" would be a different host, so the path must start with /
+        // baseUrl + ".evil.com" would be a different host, so the path must start with
+        // /
         if (!resourcePath.startsWith("/")) {
             throw new InvalidConnectionException("resourcePath", "must start with /");
         }

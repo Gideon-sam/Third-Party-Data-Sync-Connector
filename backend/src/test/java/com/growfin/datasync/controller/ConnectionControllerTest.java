@@ -14,6 +14,7 @@ import com.growfin.datasync.entity.SyncRun;
 import com.growfin.datasync.entity.enums.TriggerType;
 import com.growfin.datasync.repository.ConnectionRepository;
 import com.growfin.datasync.repository.SyncRunRepository;
+import com.growfin.datasync.service.JwtService;
 import java.time.Instant;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +25,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
-import org.springframework.test.web.servlet.RequestBuilder;
+import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 /** Tests the whole path: controller, service, repository and a real MySQL. */
 @SpringBootTest(properties = "partner.allowed-hosts=partner.com")
@@ -38,6 +39,7 @@ class ConnectionControllerTest {
             """;
 
     @Autowired private MockMvc mvc;
+    @Autowired private JwtService jwtService;
     @Autowired private ConnectionRepository connections;
     @Autowired private SyncRunRepository runs;
 
@@ -200,8 +202,10 @@ class ConnectionControllerTest {
         assertTrue(connections.existsById(id));
     }
 
-    private MockHttpServletResponse send(RequestBuilder request) throws Exception {
-        return mvc.perform(request).andReturn().getResponse();
+    /** Sends the request as a logged-in user. */
+    private MockHttpServletResponse send(MockHttpServletRequestBuilder request) throws Exception {
+        String token = jwtService.createToken("ravi");
+        return mvc.perform(request.header("Authorization", "Bearer " + token)).andReturn().getResponse();
     }
 
     private Long saveConnection(String name) {

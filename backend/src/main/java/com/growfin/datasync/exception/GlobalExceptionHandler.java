@@ -7,6 +7,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.method.ParameterValidationResult;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -117,6 +118,11 @@ public class GlobalExceptionHandler {
     @ExceptionHandler({ SyncAlreadyRunningException.class, KeyFieldLockedException.class })
     public ResponseEntity<ErrorResponse> handleConflict(RuntimeException e) {
         return reply(HttpStatus.CONFLICT, e.getMessage(), Map.of());
+    }
+
+    @ExceptionHandler(BadCredentialsException.class)
+    public ResponseEntity<ErrorResponse> handleWrongLogin(BadCredentialsException e) {
+        return reply(HttpStatus.UNAUTHORIZED, e.getMessage(), Map.of());
     }
 
     /** Anything we did not expect. The details go to our log, never to the user. */
