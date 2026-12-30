@@ -1,0 +1,136 @@
+package com.growfin.datasync.service;
+
+import com.growfin.datasync.entity.Connection;
+import com.growfin.datasync.entity.FieldMapping;
+import com.growfin.datasync.entity.SyncRun;
+import com.growfin.datasync.entity.enums.LocalField;
+import com.growfin.datasync.entity.enums.RunStatus;
+import com.growfin.datasync.entity.enums.TriggerType;
+import com.growfin.datasync.exception.ConnectionNotFoundException;
+import com.growfin.datasync.exception.InvalidMappingException;
+import com.growfin.datasync.exception.SyncAlreadyRunningException;
+import com.growfin.datasync.messaging.RabbitConfig;
+import com.growfin.datasync.messaging.SyncJob;
+import com.growfin.datasync.repository.ConnectionRepository;
+import com.growfin.datasync.repository.FieldMappingRepository;
+import com.growfin.datasync.repository.SyncRunRepository;
+import java.time.Instant;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+
+/** Starts a sync. The worker does the real work later. */
+
+/*
+ * 1. Validates the connection.
+ * 2. Prevents duplicate sync runs.
+ * 3. Saves a new sync run in the database.
+ * 4. Sends a job to RabbitMQ.
+ * 5. Returns the run ID immediately.
+ */
+@Service
+public class SyncService {
+
+    private static final Logger log = LoggerFactory.getLogger(SyncService.class);
+
+    private final ConnectionRepository connectionRepository;
+    private final FieldMappingRepository mappingRepository;
+    private final SyncRunRepository runRepository;
+    private final TransactionTemplate transaction;
+    private final RabbitTemplate rabbitTemplate;
+
+    public SyncService(
+            ConnectionRepository connectionRepository,
+            FieldMappingRepository mappingRepository,
+            SyncRunRepository runRepository,
+            TransactionTemplate transaction,
+            RabbitTemplate rabbitTemplate) {
+        this.connectionRepository = connectionRepository;
+        this.mappingRepository = mappingRepository;
+        this.runRepository = runRepository;
+        this.transaction = transaction;
+        this.rabbitTemplate = rabbitTemplate;
+    }
+
+    /** Gives the ID of the new run. */
+    public Long startSync(Long connectionId, TriggerType triggerType) {
+        // The save is finished before we send, so the worker always finds the run
+        SyncRun run = transaction.execute(status -> saveNewRun(connectionId, triggerType));
+        sendJob(run);
+        return run.getId();
+    }
+
+    private SyncRun saveNewRun(Long connectionId, TriggerType triggerType) {
+        // Must be the first query: a second click waits here until our run is saved
+        Connection connection = connectionRepository.findByIdForUpdate(connectionId)
+                .orElseThrow(() -> new ConnectionNotFoundException(connectionId));
+        checkKeyFieldIsMapped(connectionId, connection.getExternalKeyField());
+        // checkKeyFieldIsMapped(2, "id");
+        if (runRepository.existsByConnectionIdAndStatus(connectionId, RunStatus.RUNNING)) {
+            throw new SyncAlreadyRunningException(connectionId);
+        }
+        return runRepository.save(new SyncRun(connectionId, triggerType, Instant.now()));
+    }
+
+    /*
+     * Row (partner → ours) Question 1 Question 2 Result
+     * email → email No No Next row
+     * id → name No Yes Next row
+     * phone → external_id Yes No Next row
+     * id → external_id Yes Yes Found it: return
+     * 
+     */
+
+    private void checkKeyFieldIsMapped(Long connectionId, String keyField) {
+        for (FieldMapping mapping : mappingRepository.findByConnectionIdOrderById(connectionId)) {
+            if (mapping.getLocalField() == LocalField.EXTERNAL_ID
+                    && mapping.getExternalField().equals(keyField)) {
+                return;
+            }
+        }
+        throw new InvalidMappingException("Map the key field " + keyField + " to external_id first");
+    }
+
+    private void sendJob(SyncRun run) {
+        // SyncJob.java in messaging
+        SyncJob job = new SyncJob(run.getId(), run.getConnectionId(), run.getJobSeq());
+        try {
+            // Java object -> JSON
+            rabbitTemplate.convertAndSend(RabbitConfig.MAIN_QUEUE, job);
+        } catch (AmqpException e) {
+            // rabbit mq is down
+            log.error("Could not send the job for run {}", run.getId(), e);
+        }
+    }
+}
+
+/*
+ * User clicks Sync
+ * ↓
+ * Create SyncRun
+ * status = RUNNING
+ * lastPage = 0
+ * jobSeq = 1
+ * ↓
+ * Commit database record
+ * ↓
+ * Publish SyncJob to RabbitMQ
+ * ↓
+ * Worker fetches page 1
+ * ↓
+ * Save records and update SyncRun counts
+ * ↓
+ * Commit page transaction
+ * ↓
+ * Fetch next page
+ * ↓
+ * No more records
+ * ↓
+ * markDone()
+ * status = DONE
+ * finishedAt = current time
+ * 
+ */

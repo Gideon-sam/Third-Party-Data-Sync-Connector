@@ -120,6 +120,21 @@ class ConnectionControllerTest {
     }
 
     @Test
+    void listShowsTheLastRun() throws Exception {
+        // given: an old run and a new one
+        Long id = saveConnection("Ravi Shop");
+        runs.save(new SyncRun(id, TriggerType.MANUAL, Instant.parse("2026-12-29T10:00:00Z")));
+        Long newRun = runs.save(
+                new SyncRun(id, TriggerType.MANUAL, Instant.parse("2026-12-30T10:00:00Z"))).getId();
+
+        // when
+        MockHttpServletResponse response = send(get("/api/connections"));
+
+        // then
+        assertTrue(response.getContentAsString().contains("\"lastRun\":{\"id\":" + newRun));
+    }
+
+    @Test
     void getUnknownConnectionGives404() throws Exception {
         // given
         String url = "/api/connections/999999";

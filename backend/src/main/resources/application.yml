@@ -17,6 +17,16 @@ spring:
     open-in-view: false
     properties:
       hibernate.jdbc.time_zone: UTC
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORT:5672}
+    username: ${RABBITMQ_USER}
+    password: ${RABBITMQ_PASSWORD}
+    listener:
+      simple:
+        # 3 workers, and each takes 1 job at a time
+        concurrency: 3
+        prefetch: 1
 
 server:
   port: ${SERVER_PORT:8081}
@@ -36,6 +46,10 @@ partner:
   timeout-seconds: 10
   # The only hosts our server may call
   allowed-hosts: ${PARTNER_ALLOWED_HOSTS:jsonplaceholder.typicode.com,localhost}
+
+sync:
+  # Stops a sync that would never end
+  max-pages: 1000
 
 security:
   # Signs the login tokens. No default on purpose: the app must not start without it

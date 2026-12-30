@@ -30,9 +30,13 @@ public class FieldMapper {
         List<String> errors = new ArrayList<>();
 
         for (FieldMapping mapping : mappings) {
+            // EXTERNAL_ID, NAME, EMAIL, AMOUNT
             LocalField field = mapping.getLocalField();
             try {
                 String text = readText(partnerRecord, mapping.getExternalField());
+                if (field == LocalField.EXTERNAL_ID && text != null) {
+                    text = text.strip(); // MySQL sees "E12" and "E12 " as the same ID
+                }
                 Object value = applyTransform(text, mapping.getTransform());
                 checkValue(field, value);
                 values.put(field, value);
@@ -52,7 +56,10 @@ public class FieldMapper {
                 errors);
     }
 
-    /** "address.city" means: open address, then take city. Gives null if it is not there. */
+    /**
+     * "address.city" means: open address, then take city. Gives null if it is not
+     * there.
+     */
     private String readText(JsonNode partnerRecord, String path) {
         JsonNode node = partnerRecord;
         for (String part : path.split("\\.")) {
@@ -67,6 +74,7 @@ public class FieldMapper {
         return node.asText();
     }
 
+    // " SAM " - > (TRIM) - > "SAM"
     private Object applyTransform(String text, Transform transform) {
         if (text == null) {
             return null;
@@ -106,7 +114,15 @@ public class FieldMapper {
         if (field == LocalField.EXTERNAL_ID && value == null) {
             throw new IllegalArgumentException("is missing");
         }
-        int maxLength = field == LocalField.EXTERNAL_ID ? MAX_ID_LENGTH : MAX_TEXT_LENGTH;
+
+        int maxLength;
+
+        if (field == LocalField.EXTERNAL_ID) {
+            maxLength = MAX_ID_LENGTH;
+        } else {
+            maxLength = MAX_TEXT_LENGTH;
+        }
+
         if (value instanceof String text && text.length() > maxLength) {
             throw new IllegalArgumentException("is longer than " + maxLength + " characters");
         }

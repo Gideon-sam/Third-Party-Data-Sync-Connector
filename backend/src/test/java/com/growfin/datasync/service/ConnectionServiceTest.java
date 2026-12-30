@@ -30,8 +30,11 @@ class ConnectionServiceTest {
     private final SyncedRecordRepository records = mock(SyncedRecordRepository.class);
     private final SyncRunRepository runs = mock(SyncRunRepository.class);
 
+    private final RunService runService = mock(RunService.class);
+
     private final UrlChecker urlChecker = new UrlChecker(List.of("partner.com"));
-    private final ConnectionService service = new ConnectionService(connections, records, runs, urlChecker);
+    private final ConnectionService service = new ConnectionService(
+            connections, records, runs, runService, urlChecker);
 
     @Test
     void createSavesTheConnection() {

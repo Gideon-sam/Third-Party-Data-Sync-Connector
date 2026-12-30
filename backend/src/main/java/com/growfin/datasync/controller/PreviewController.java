@@ -10,6 +10,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+//When Admin click Test Button in DashBoard
+
 @RestController
 @RequestMapping("/api/connections/{id}/test")
 public class PreviewController {

@@ -2,7 +2,7 @@ package com.growfin.datasync.dto.response;
 
 import java.time.Instant;
 
-/** What we send back about a connection. */
+/** What we send back about a connection. lastRun is null if it never had a sync. */
 public record ConnectionResponse(
         Long id,
         String name,
@@ -11,5 +11,6 @@ public record ConnectionResponse(
         String externalKeyField,
         int intervalMinutes,
         boolean active,
-        Instant lastSyncAt) {
+        Instant lastSyncAt,
+        RunResponse lastRun) {
 }

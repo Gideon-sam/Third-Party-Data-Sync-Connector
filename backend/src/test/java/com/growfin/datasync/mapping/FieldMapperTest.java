@@ -247,6 +247,19 @@ class FieldMapperTest {
         assertEquals(List.of("external_id is longer than 191 characters"), mapped.errors());
     }
 
+    @Test
+    void spacesAroundTheIdAreRemoved() throws Exception {
+        // given
+        JsonNode record = json("{\"id\":\"E12 \"}");
+        FieldMapping mapping = mapping("id", LocalField.EXTERNAL_ID, Transform.NONE);
+
+        // when
+        MappedRecord mapped = mapper.map(record, List.of(mapping));
+
+        // then
+        assertEquals("E12", mapped.externalId());
+    }
+
     private static JsonNode json(String text) throws Exception {
         return new ObjectMapper().readTree(text);
     }

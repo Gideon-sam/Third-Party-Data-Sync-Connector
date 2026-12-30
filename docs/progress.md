@@ -1,8 +1,8 @@
 # Progress
 
-Last updated: Dec 29, 2026
+Last updated: Dec 31, 2026
 
-**Next step:** Phase 4, step 1: the RabbitMQ queues and `SyncService`.
+**Next step:** Phase 5, step 1: the fake partner.
 
 ## Phases
 
@@ -10,7 +10,7 @@ Last updated: Dec 29, 2026
 - [x] 1. Database and errors: tables, entities, repositories, `GlobalExceptionHandler`
 - [x] 2. Login and settings: connection API, mapping API, JWT login
 - [x] 3. Partner and mapping: `PartnerClient`, `PartnerRateLimiter`, `FieldMapper`, `/test`
-- [ ] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
+- [x] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
 - [ ] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
 - [ ] 6. React: login page and four screens
 - [ ] 7. Quality: seed data, coverage, PIT, Playwright
@@ -28,9 +28,7 @@ Last updated: Dec 29, 2026
 
 ## Still to prove
 
-- The connection row lock with two real threads (Phase 4, with `SyncService`)
-- 3 workers together stay under 60 partner calls a minute (Phase 4)
-- Two workers with the same job never save the same page twice (Phase 4)
+- 3 workers together stay under 60 partner calls a minute (Phase 5, with the fake partner)
 
 ## Ask the mentor
 

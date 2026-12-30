@@ -15,6 +15,18 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 /** Shows one partner record before and after mapping. Saves nothing. */
+
+/*
+ * 
+ * 1. Finds the connection.
+ * 2. Gets saved or unsaved mappings.
+ * 3. Fetches data from the partner API.
+ * 4. Selects one record.
+ * 5. Applies transformations.
+ * 6. Returns the original and mapped data.
+ * 7. It does not save anything.
+ * 
+ */
 @Service
 public class PreviewService {
 
@@ -50,7 +62,10 @@ public class PreviewService {
         List<FieldMapping> mappings = new ArrayList<>();
         for (MappingRequest row : rows) {
             mappings.add(new FieldMapping(
-                    connectionId, row.externalField(), row.localField(), row.transform()));
+                    connectionId,
+                    row.externalField(),
+                    row.localField(),
+                    row.transform()));
         }
         return preview(connection, mappings);
     }
@@ -61,6 +76,7 @@ public class PreviewService {
             return new PreviewResponse(null, null);
         }
         JsonNode first = records.get(0);
+        // (original , mapped)
         return new PreviewResponse(first, fieldMapper.map(first, mappings));
     }
 

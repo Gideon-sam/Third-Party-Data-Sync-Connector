@@ -44,6 +44,7 @@ public class HttpPartnerClient implements PartnerClient {
     @Override
     public List<JsonNode> fetchPage(Connection connection, int page) {
         urlChecker.check(connection.getBaseUrl(), connection.getResourcePath());
+        // https://jsonplaceholder.typicode.com/users?_page=1&_limit=100
         String url = connection.getBaseUrl() + connection.getResourcePath() + "?_page={page}&_limit={size}";
         rateLimiter.waitForTurn();
         return readList(call(url, page));
@@ -59,7 +60,10 @@ public class HttpPartnerClient implements PartnerClient {
         }
     }
 
-    /** 429 = too many calls, 5xx = the partner has a problem. Both may be fine again soon. */
+    /**
+     * 429 = too many calls, 5xx = the partner has a problem. Both may be fine again
+     * soon.
+     */
     private RuntimeException errorFor(int status) {
         String message = "The partner replied with " + status;
         if (status == 429 || status >= 500) {
@@ -70,6 +74,7 @@ public class HttpPartnerClient implements PartnerClient {
 
     private List<JsonNode> readList(byte[] body) {
         try {
+            // raw byte to json tree
             JsonNode json = body == null ? null : objectMapper.readTree(body);
             if (json == null || !json.isArray()) {
                 throw new PermanentPartnerException("The partner's answer is not a list");
@@ -82,12 +87,15 @@ public class HttpPartnerClient implements PartnerClient {
         }
     }
 
+    // This is responsible configuring HTTP Client connection
+
     private RestClient createRestClient(Duration timeout) {
         // A redirect could send us to a host that is not allowed
         HttpClient httpClient = HttpClient.newBuilder()
                 .connectTimeout(timeout)
                 .followRedirects(HttpClient.Redirect.NEVER)
                 .build();
+        // This line connects Java's HTTP tool to Spring's HTTP tool,
         JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory(httpClient);
         requestFactory.setReadTimeout(timeout);
         return RestClient.builder().requestFactory(requestFactory).build();

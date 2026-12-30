@@ -23,16 +23,19 @@ public class ConnectionService {
     private final ConnectionRepository connectionRepository;
     private final SyncedRecordRepository recordRepository;
     private final SyncRunRepository runRepository;
+    private final RunService runService;
     private final UrlChecker urlChecker;
 
     public ConnectionService(
             ConnectionRepository connectionRepository,
             SyncedRecordRepository recordRepository,
             SyncRunRepository runRepository,
+            RunService runService,
             UrlChecker urlChecker) {
         this.connectionRepository = connectionRepository;
         this.recordRepository = recordRepository;
         this.runRepository = runRepository;
+        this.runService = runService;
         this.urlChecker = urlChecker;
     }
 
@@ -117,6 +120,7 @@ public class ConnectionService {
                 connection.getExternalKeyField(),
                 connection.getIntervalMinutes(),
                 connection.isActive(),
-                connection.getLastSyncAt());
+                connection.getLastSyncAt(),
+                runService.getLastRun(connection.getId()));
     }
 }

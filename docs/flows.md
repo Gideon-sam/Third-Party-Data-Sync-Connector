@@ -78,7 +78,7 @@ A connection with active = false can still be synced by hand. Only the timer ign
 1. Read the connection and its mappings
 2. page = last_page + 1
 3. `PartnerClient.fetchPage(connection, page)`, outside any transaction
-4. If the page is empty: mark the run DONE, set finished_at and last_sync_at, return
+4. If the page is empty: `RunFinisher.markDone` (DONE, finished_at, last_sync_at), return
 5. `FieldMapper.map` each record. A bad value, a missing ID or a value that is too long
    becomes a sync_error for that record only. The others continue
 6. `RecordWriter.savePage`, in one transaction:
