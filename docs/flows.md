@@ -228,10 +228,12 @@ Every API needs a JWT except `/actuator/health` and `POST /api/auth/login`.
 
 ## Screens
 
-Login, Dashboard, Mapping editor, Sync now, Sync history (with Try again).
+Login, Dashboard (with a popup form to add or edit a connection), Mapping editor,
+Sync now (live progress as a timeline, and the bad records), Sync history (with Try again).
 Every screen has loading, error and empty states, works on phone and desktop,
 and calls the backend through one API file.
 While a sync runs, React asks for GET /api/runs/{id} every 2 seconds.
+The run also has `lastPage` and `attempt`, so the screen can show "Retry 1 of 3".
 
 ## Settings (in application.yml)
 

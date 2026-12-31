@@ -4,7 +4,7 @@ import com.growfin.datasync.entity.enums.RunStatus;
 import com.growfin.datasync.entity.enums.TriggerType;
 import java.time.Instant;
 
-/** What we send back about a run. */
+/** What we send back about a run. attempt = failures in a row, so 1 means the first retry. */
 public record RunResponse(
         Long id,
         Long connectionId,
@@ -15,6 +15,8 @@ public record RunResponse(
         int updated,
         int unchanged,
         int failed,
+        int lastPage,
+        int attempt,
         String lastError,
         Instant startedAt,
         Instant finishedAt) {

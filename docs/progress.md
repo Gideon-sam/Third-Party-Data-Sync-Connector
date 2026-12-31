@@ -2,7 +2,7 @@
 
 Last updated: Dec 31, 2026
 
-**Next step:** learn Phase 5, then Phase 6 (React).
+**Next step:** learn the React screens one by one, then Phase 7 (quality).
 
 ## Phases
 
@@ -12,7 +12,7 @@ Last updated: Dec 31, 2026
 - [x] 3. Partner and mapping: `PartnerClient`, `PartnerRateLimiter`, `FieldMapper`, `/test`
 - [x] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
 - [x] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
-- [ ] 6. React: login page and four screens
+- [x] 6. React: login page and four screens
 - [ ] 7. Quality: seed data, coverage, PIT, Playwright
 - [ ] 8. Delivery: full Docker Compose, Jenkinsfile, environments, AWS plan, README, design.md
 - [ ] 9. Practice: demo, live changes, panel questions
@@ -45,7 +45,7 @@ Last updated: Dec 31, 2026
 Main features
 - [ ] First sync of `/users`: 10 created. Second sync: 10 unchanged
 - [ ] After a mapping change, the next sync shows the records as updated
-- [ ] Login, all four screens and Try again work in the browser
+- [x] Login, all four screens and Try again work in the browser
 
 When things break
 - [ ] Partner fails at page 6: the sync continues from page 6, no duplicates

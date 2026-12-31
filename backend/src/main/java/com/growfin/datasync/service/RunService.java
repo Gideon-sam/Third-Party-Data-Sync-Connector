@@ -84,6 +84,8 @@ public class RunService {
                 run.getUpdated(),
                 run.getUnchanged(),
                 run.getFailed(),
+                run.getLastPage(),
+                run.getAttempt(),
                 run.getLastError(),
                 run.getStartedAt(),
                 run.getFinishedAt());

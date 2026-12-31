@@ -283,6 +283,22 @@ class RunControllerTest {
     }
 
     @Test
+    void getGivesTheLastPageAndTheRetryNumber() throws Exception {
+        // given
+        SyncRun run = new SyncRun(connectionId, TriggerType.MANUAL, Instant.parse("2026-12-30T10:00:00Z"));
+        run.pageSaved(5, 100, 0, 0, 0, Instant.parse("2026-12-30T10:01:00Z"));
+        run.countFailure(Instant.parse("2026-12-30T10:02:00Z"));
+        Long runId = runs.save(run).getId();
+
+        // when
+        String json = send(get("/api/runs/" + runId)).getContentAsString();
+
+        // then
+        assertTrue(json.contains("\"lastPage\":5"));
+        assertTrue(json.contains("\"attempt\":1"));
+    }
+
+    @Test
     void getUnknownRunGives404() throws Exception {
         // given
         String url = "/api/runs/999999";
