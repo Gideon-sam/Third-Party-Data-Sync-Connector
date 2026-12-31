@@ -8,9 +8,11 @@ import com.growfin.datasync.entity.enums.RunStatus;
 import com.growfin.datasync.entity.enums.TriggerType;
 import com.growfin.datasync.exception.ConnectionNotFoundException;
 import com.growfin.datasync.exception.InvalidMappingException;
+import com.growfin.datasync.exception.RunNotFailedException;
+import com.growfin.datasync.exception.RunNotFoundException;
 import com.growfin.datasync.exception.SyncAlreadyRunningException;
+import com.growfin.datasync.messaging.JobSender;
 import com.growfin.datasync.messaging.RabbitConfig;
-import com.growfin.datasync.messaging.SyncJob;
 import com.growfin.datasync.repository.ConnectionRepository;
 import com.growfin.datasync.repository.FieldMappingRepository;
 import com.growfin.datasync.repository.SyncRunRepository;
@@ -18,7 +20,6 @@ import java.time.Instant;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.amqp.AmqpException;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.support.TransactionTemplate;
 
@@ -40,19 +41,19 @@ public class SyncService {
     private final FieldMappingRepository mappingRepository;
     private final SyncRunRepository runRepository;
     private final TransactionTemplate transaction;
-    private final RabbitTemplate rabbitTemplate;
+    private final JobSender jobSender;
 
     public SyncService(
             ConnectionRepository connectionRepository,
             FieldMappingRepository mappingRepository,
             SyncRunRepository runRepository,
             TransactionTemplate transaction,
-            RabbitTemplate rabbitTemplate) {
+            JobSender jobSender) {
         this.connectionRepository = connectionRepository;
         this.mappingRepository = mappingRepository;
         this.runRepository = runRepository;
         this.transaction = transaction;
-        this.rabbitTemplate = rabbitTemplate;
+        this.jobSender = jobSender;
     }
 
     /** Gives the ID of the new run. */
@@ -61,6 +62,40 @@ public class SyncService {
         SyncRun run = transaction.execute(status -> saveNewRun(connectionId, triggerType));
         sendJob(run);
         return run.getId();
+    }
+
+    /**
+     * The Try again button. The old run stays FAILED, and a new run starts from
+     * page 1.
+     */
+    public Long tryAgain(Long runId) {
+        SyncRun run = runRepository.findById(runId).orElseThrow(() -> new RunNotFoundException(runId));
+        if (run.getStatus() != RunStatus.FAILED) {
+            throw new RunNotFailedException(runId);
+        }
+        return startSync(run.getConnectionId(), TriggerType.MANUAL);
+    }
+
+    /**
+     * For the timer: sends a new job if the run made no progress since the limit.
+     */
+    public void resendJob(Long runId, Instant limit) {
+        SyncRun run = transaction.execute(status -> prepareNewJob(runId, limit));
+        if (run != null) {
+            log.warn("Run {} made no progress, so its job is sent again", runId);
+            sendJob(run);
+        }
+    }
+
+    private SyncRun prepareNewJob(Long runId, Instant limit) {
+        SyncRun run = runRepository.findByIdForUpdate(runId).orElse(null);
+        // Check again with the lock: the worker may have moved on in the meantime
+        if (run == null || run.getStatus() != RunStatus.RUNNING || run.getLastProgressAt().isAfter(limit)) {
+            return null;
+        }
+        // increases Job Id 1 -> 2
+        run.newJob(Instant.now());
+        return runRepository.save(run);
     }
 
     private SyncRun saveNewRun(Long connectionId, TriggerType triggerType) {
@@ -95,13 +130,10 @@ public class SyncService {
     }
 
     private void sendJob(SyncRun run) {
-        // SyncJob.java in messaging
-        SyncJob job = new SyncJob(run.getId(), run.getConnectionId(), run.getJobSeq());
         try {
-            // Java object -> JSON
-            rabbitTemplate.convertAndSend(RabbitConfig.MAIN_QUEUE, job);
+            jobSender.send(RabbitConfig.MAIN_QUEUE, run);
         } catch (AmqpException e) {
-            // rabbit mq is down
+            // rabbit mq is down: the run is saved, so the timer sends the job again
             log.error("Could not send the job for run {}", run.getId(), e);
         }
     }

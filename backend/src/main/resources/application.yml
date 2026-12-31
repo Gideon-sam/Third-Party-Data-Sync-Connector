@@ -22,6 +22,8 @@ spring:
     port: ${RABBITMQ_PORT:5672}
     username: ${RABBITMQ_USER}
     password: ${RABBITMQ_PASSWORD}
+    # RabbitMQ tells us when it has saved a message
+    publisher-confirm-type: simple
     listener:
       simple:
         # 3 workers, and each takes 1 job at a time
@@ -50,6 +52,8 @@ partner:
 sync:
   # Stops a sync that would never end
   max-pages: 1000
+  # The timer sends the job again after this time without progress
+  stuck-minutes: 5
 
 security:
   # Signs the login tokens. No default on purpose: the app must not start without it

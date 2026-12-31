@@ -43,9 +43,18 @@ public class RunController {
         return new StartSyncResponse(runId, RunStatus.RUNNING);
     }
 
+    /** Try again: works only for a FAILED run, and gives the ID of a new run. */
+    @PostMapping("/runs/{id}/retry")
+    @ResponseStatus(HttpStatus.ACCEPTED)
+    public StartSyncResponse tryAgain(@PathVariable Long id) {
+        Long newRunId = syncService.tryAgain(id);
+        return new StartSyncResponse(newRunId, RunStatus.RUNNING);
+    }
+
     /** Every filter is optional. Dates look like 2026-12-31 and are in UTC. */
     @GetMapping("/runs")
     public PagedModel<RunResponse> list(
+            // 5 filters + 2 page settings
             @RequestParam(required = false) Long connectionId,
             @RequestParam(required = false) TriggerType trigger,
             @RequestParam(required = false) RunStatus status,
@@ -69,3 +78,5 @@ public class RunController {
         return new PagedModel<>(runService.listErrors(id, page, size));
     }
 }
+
+// runService.listErrors(), .get(), .list()

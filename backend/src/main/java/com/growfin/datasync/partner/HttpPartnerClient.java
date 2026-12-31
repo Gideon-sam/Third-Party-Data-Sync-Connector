@@ -54,7 +54,7 @@ public class HttpPartnerClient implements PartnerClient {
         try {
             return restClient.get().uri(url, page, pageSize).retrieve().body(byte[].class);
         } catch (HttpStatusCodeException e) {
-            throw errorFor(e.getStatusCode().value());
+            throw errorFor(e);
         } catch (RestClientException e) {
             throw new TemporaryPartnerException("The partner did not answer, or the connection was lost");
         }
@@ -64,12 +64,23 @@ public class HttpPartnerClient implements PartnerClient {
      * 429 = too many calls, 5xx = the partner has a problem. Both may be fine again
      * soon.
      */
-    private RuntimeException errorFor(int status) {
+    private RuntimeException errorFor(HttpStatusCodeException e) {
+        int status = e.getStatusCode().value();
         String message = "The partner replied with " + status;
         if (status == 429 || status >= 500) {
-            return new TemporaryPartnerException(message);
+            return new TemporaryPartnerException(message, readRetryAfter(e));
         }
         return new PermanentPartnerException(message);
+    }
+
+    /** With a 429, a partner can say how many seconds to wait. */
+    private int readRetryAfter(HttpStatusCodeException e) {
+        String seconds = e.getResponseHeaders().getFirst("Retry-After");
+        try {
+            return Integer.parseInt(seconds);
+        } catch (NumberFormatException notANumber) {
+            return 0; // missing, or a date: our own waiting times are fine
+        }
     }
 
     private List<JsonNode> readList(byte[] body) {

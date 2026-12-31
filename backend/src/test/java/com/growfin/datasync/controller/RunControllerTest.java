@@ -119,6 +119,47 @@ class RunControllerTest {
     }
 
     @Test
+    void tryAgainGives202AndANewRun() throws Exception {
+        // given
+        mappings.save(new FieldMapping(connectionId, "id", LocalField.EXTERNAL_ID, Transform.NONE));
+        Long failedRun = saveFailedRun("The partner replied with 404");
+
+        // when
+        MockHttpServletResponse response = send(post("/api/runs/" + failedRun + "/retry"));
+
+        // then
+        Long newRun = runs.findFirstByConnectionIdOrderByStartedAtDesc(connectionId).orElseThrow().getId();
+        assertEquals(202, response.getStatus());
+        assertTrue(response.getContentAsString().contains("\"runId\":" + newRun));
+        assertEquals(RunStatus.FAILED, runs.findById(failedRun).orElseThrow().getStatus());
+        await().atMost(Duration.ofSeconds(20)).until(() -> isDone(newRun));
+    }
+
+    @Test
+    void tryAgainForARunningRunGives409() throws Exception {
+        // given
+        Long runningRun = saveRunningRun(connectionId, TriggerType.MANUAL, "2026-12-30T10:00:00Z");
+
+        // when
+        MockHttpServletResponse response = send(post("/api/runs/" + runningRun + "/retry"));
+
+        // then
+        assertEquals(409, response.getStatus());
+    }
+
+    @Test
+    void tryAgainForUnknownRunGives404() throws Exception {
+        // given
+        String url = "/api/runs/999999/retry";
+
+        // when
+        MockHttpServletResponse response = send(post(url));
+
+        // then
+        assertEquals(404, response.getStatus());
+    }
+
+    @Test
     void listGivesTheNewestRunFirst() throws Exception {
         // given
         Long oldRun = saveRunningRun(connectionId, TriggerType.MANUAL, "2026-12-29T10:00:00Z");

@@ -28,11 +28,15 @@ public class RunService {
     }
 
     /** Newest first. A filter that is null is not used. */
+
+    /*
+     * start Dec 29, 00:00 startedAt >= start
+     * end Dec 30, 00:00 startedAt < end
+     */
     public Page<RunResponse> list(
             Long connectionId, TriggerType trigger, RunStatus status,
             LocalDate from, LocalDate to, int page, int size) {
         Instant start = from == null ? null : startOfDay(from);
-        // Before the next day starts, so the whole "to" day is included
         Instant end = to == null ? null : startOfDay(to.plusDays(1));
         return runRepository.search(connectionId, trigger, status, start, end, PageRequest.of(page, size))
                 .map(this::toResponse);
@@ -50,6 +54,12 @@ public class RunService {
                 .orElse(null);
     }
 
+    /*
+     * [
+     * { "externalId": "9", "message": "joined_on is not a date like 2026-12-31" },
+     * { "externalId": "8", "message": "amount is not a number" }
+     * ]
+     */
     public Page<SyncErrorResponse> listErrors(Long runId, int page, int size) {
         if (!runRepository.existsById(runId)) {
             throw new RunNotFoundException(runId);
@@ -58,6 +68,7 @@ public class RunService {
                 .map(error -> new SyncErrorResponse(error.getExternalId(), error.getMessage()));
     }
 
+    // first moment of the day in UTC
     private Instant startOfDay(LocalDate date) {
         return date.atStartOfDay(ZoneOffset.UTC).toInstant();
     }

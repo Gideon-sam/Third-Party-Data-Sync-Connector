@@ -18,33 +18,38 @@ import com.growfin.datasync.entity.enums.Transform;
 import com.growfin.datasync.entity.enums.TriggerType;
 import com.growfin.datasync.exception.ConnectionNotFoundException;
 import com.growfin.datasync.exception.InvalidMappingException;
+import com.growfin.datasync.exception.RunNotFailedException;
 import com.growfin.datasync.exception.SyncAlreadyRunningException;
+import com.growfin.datasync.messaging.JobSender;
 import com.growfin.datasync.messaging.RabbitConfig;
-import com.growfin.datasync.messaging.SyncJob;
 import com.growfin.datasync.repository.ConnectionRepository;
 import com.growfin.datasync.repository.FieldMappingRepository;
 import com.growfin.datasync.repository.SyncRunRepository;
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.amqp.AmqpConnectException;
-import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
 class SyncServiceTest {
 
+    private static final Instant NINE = Instant.parse("2026-12-30T09:00:00Z");
+
     // Fakes, so these tests need no database and no RabbitMQ
     private final ConnectionRepository connections = mock(ConnectionRepository.class);
     private final FieldMappingRepository mappings = mock(FieldMappingRepository.class);
     private final SyncRunRepository runs = mock(SyncRunRepository.class);
-    private final RabbitTemplate rabbitTemplate = mock(RabbitTemplate.class);
+    private final JobSender jobSender = mock(JobSender.class);
     private final TransactionTemplate transaction =
             new TransactionTemplate(mock(PlatformTransactionManager.class));
 
     private final SyncService service =
-            new SyncService(connections, mappings, runs, transaction, rabbitTemplate);
+            new SyncService(connections, mappings, runs, transaction, jobSender);
+
+    private SyncRun savedRun;
 
     @BeforeEach
     void connection2IsReadyToSync() {
@@ -54,10 +59,8 @@ class SyncServiceTest {
         when(mappings.findByConnectionIdOrderById(2L)).thenReturn(
                 List.of(new FieldMapping(2L, "id", LocalField.EXTERNAL_ID, Transform.NONE)));
 
-        SyncRun savedRun = mock(SyncRun.class);
+        savedRun = mock(SyncRun.class);
         when(savedRun.getId()).thenReturn(418L);
-        when(savedRun.getConnectionId()).thenReturn(2L);
-        when(savedRun.getJobSeq()).thenReturn(1);
         when(runs.save(any())).thenReturn(savedRun);
     }
 
@@ -75,14 +78,13 @@ class SyncServiceTest {
 
     @Test
     void startSendsTheJobToTheQueue() {
-        // given
-        SyncJob expectedJob = new SyncJob(418L, 2L, 1);
+        // given: connection 2 is ready
 
         // when
         service.startSync(2L, TriggerType.MANUAL);
 
         // then
-        verify(rabbitTemplate).convertAndSend(RabbitConfig.MAIN_QUEUE, expectedJob);
+        verify(jobSender).send(RabbitConfig.MAIN_QUEUE, savedRun);
     }
 
     @Test
@@ -93,7 +95,7 @@ class SyncServiceTest {
         // when, then
         assertThrows(ConnectionNotFoundException.class,
                 () -> service.startSync(unknownId, TriggerType.MANUAL));
-        verifyNoInteractions(rabbitTemplate);
+        verifyNoInteractions(jobSender);
     }
 
     @Test
@@ -105,7 +107,7 @@ class SyncServiceTest {
         // when, then
         assertThrows(InvalidMappingException.class,
                 () -> service.startSync(2L, TriggerType.MANUAL));
-        verifyNoInteractions(rabbitTemplate);
+        verifyNoInteractions(jobSender);
     }
 
     @Test
@@ -116,20 +118,73 @@ class SyncServiceTest {
         // when, then
         assertThrows(SyncAlreadyRunningException.class,
                 () -> service.startSync(2L, TriggerType.MANUAL));
-        verifyNoInteractions(rabbitTemplate);
+        verifyNoInteractions(jobSender);
     }
 
     @Test
     void runIsKeptWhenRabbitMqIsDown() {
         // given
-        SyncJob job = new SyncJob(418L, 2L, 1);
         doThrow(new AmqpConnectException(new RuntimeException("RabbitMQ is down")))
-                .when(rabbitTemplate).convertAndSend(RabbitConfig.MAIN_QUEUE, job);
+                .when(jobSender).send(RabbitConfig.MAIN_QUEUE, savedRun);
 
         // when
         Long runId = service.startSync(2L, TriggerType.MANUAL);
 
         // then
         assertEquals(418L, runId);
+    }
+
+    @Test
+    void tryAgainStartsANewRun() {
+        // given
+        SyncRun failedRun = new SyncRun(2L, TriggerType.MANUAL, NINE);
+        failedRun.markFailed("The partner replied with 404", NINE);
+        when(runs.findById(400L)).thenReturn(Optional.of(failedRun));
+
+        // when
+        Long newRunId = service.tryAgain(400L);
+
+        // then
+        assertEquals(418L, newRunId);
+        assertEquals(RunStatus.FAILED, failedRun.getStatus());
+    }
+
+    @Test
+    void tryAgainForARunThatDidNotFailIsRefused() {
+        // given
+        SyncRun runningRun = new SyncRun(2L, TriggerType.MANUAL, NINE);
+        when(runs.findById(400L)).thenReturn(Optional.of(runningRun));
+
+        // when, then
+        assertThrows(RunNotFailedException.class, () -> service.tryAgain(400L));
+        verifyNoInteractions(jobSender);
+    }
+
+    @Test
+    void stuckRunGetsANewJob() {
+        // given: the last progress was at 9:00
+        SyncRun stuckRun = new SyncRun(2L, TriggerType.MANUAL, NINE);
+        when(runs.findByIdForUpdate(400L)).thenReturn(Optional.of(stuckRun));
+
+        // when: everything before 9:05 is stuck
+        service.resendJob(400L, NINE.plusSeconds(300));
+
+        // then
+        assertEquals(2, stuckRun.getJobSeq());
+        verify(jobSender).send(any(), any(SyncRun.class));
+    }
+
+    @Test
+    void runThatMovedOnGetsNoNewJob() {
+        // given: the last progress was at 9:00
+        SyncRun busyRun = new SyncRun(2L, TriggerType.MANUAL, NINE);
+        when(runs.findByIdForUpdate(400L)).thenReturn(Optional.of(busyRun));
+
+        // when: only runs before 8:59 are stuck
+        service.resendJob(400L, NINE.minusSeconds(60));
+
+        // then
+        assertEquals(1, busyRun.getJobSeq());
+        verifyNoInteractions(jobSender);
     }
 }

@@ -3,6 +3,7 @@ package com.growfin.datasync.repository;
 import com.growfin.datasync.entity.Connection;
 import jakarta.persistence.LockModeType;
 import java.time.Instant;
+import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -26,4 +27,7 @@ public interface ConnectionRepository extends JpaRepository<Connection, Long> {
     @Modifying
     @Query("update Connection c set c.lastSyncAt = :time where c.id = :id")
     void setLastSyncAt(Long id, Instant time);
+
+    // called by SyncTimerJob every minute
+    List<Connection> findByActiveTrue();
 }

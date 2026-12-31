@@ -115,7 +115,8 @@ public class GlobalExceptionHandler {
         return reply(HttpStatus.UNSUPPORTED_MEDIA_TYPE, "Please send JSON", Map.of());
     }
 
-    @ExceptionHandler({ SyncAlreadyRunningException.class, KeyFieldLockedException.class })
+    @ExceptionHandler({ SyncAlreadyRunningException.class, KeyFieldLockedException.class,
+            RunNotFailedException.class })
     public ResponseEntity<ErrorResponse> handleConflict(RuntimeException e) {
         return reply(HttpStatus.CONFLICT, e.getMessage(), Map.of());
     }

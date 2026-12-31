@@ -33,6 +33,7 @@ class HttpPartnerClientTest {
     private int status = 200;
     private String body = "[]";
     private long delayMillis = 0;
+    private String retryAfter = "";
     private String calledUrl;
 
     @BeforeEach
@@ -97,6 +98,20 @@ class HttpPartnerClientTest {
 
         // then
         assertEquals("The partner replied with 429", error.getMessage());
+    }
+
+    @Test
+    void retryAfterIsRead() {
+        // given
+        status = 429;
+        retryAfter = "45";
+
+        // when
+        TemporaryPartnerException error = assertThrows(
+                TemporaryPartnerException.class, () -> client.fetchPage(connection, 1));
+
+        // then
+        assertEquals(45, error.getWaitSeconds());
     }
 
     @Test
@@ -186,6 +201,7 @@ class HttpPartnerClientTest {
     private void answer(HttpExchange exchange) throws IOException {
         calledUrl = exchange.getRequestURI().toString();
         sleep(delayMillis);
+        exchange.getResponseHeaders().add("Retry-After", retryAfter);
         if (status == 302) {
             exchange.getResponseHeaders().add("Location", connection.getBaseUrl() + "/other");
             status = 200; // following it would give a good answer

@@ -71,8 +71,9 @@ A connection with active = false can still be synced by hand. Only the timer ign
 `SyncJobConsumer.receive(job)`:
 1. Read the run. If it does not exist, is not RUNNING, or the job's jobSeq is not
    the run's job_seq (an old copy), return (this ACKs the job)
-2. If RabbitMQ says the message was redelivered, attempt + 1. If attempt > 3, give up (Flow C)
-3. Set last_progress_at to now. Call `SyncProcessor.process(run)`
+2. If RabbitMQ says the message was redelivered, the worker before stopped in the middle.
+   Treat it as a temporary failure (Flow C)
+3. Call `SyncProcessor.process(run)`
 
 `SyncProcessor.process(run)`:
 1. Read the connection and its mappings
@@ -113,8 +114,8 @@ Temporary:
 1. attempt + 1, job_seq + 1, last_progress_at = now
 2. attempt > 3 -> give up
 3. Send the job to `sync.retry.10s` (attempt 1), `sync.retry.30s` (2) or `sync.retry.60s` (3).
-   If a 429 has Retry-After, use the shortest queue that waits at least that long, at most 60s
-4. Wait for RabbitMQ's confirm, then return (this ACKs the old job)
+   If a 429 has Retry-After and asks for more time, use a longer queue, at most 60s
+4. `JobSender` waits for RabbitMQ's confirm, then return (this ACKs the old job)
 
 Permanent, or give up:
 1. Mark the run FAILED: last_error, finished_at, last_sync_at

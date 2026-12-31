@@ -56,6 +56,7 @@ public class SyncProcessor {
         List<JsonNode> pageBefore = List.of();
 
         /*
+         * loop rus until
          * - The partner returns an empty page.
          * - A page validation fails.
          * - Another worker has already processed the page.

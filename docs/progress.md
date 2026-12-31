@@ -2,7 +2,7 @@
 
 Last updated: Dec 31, 2026
 
-**Next step:** Phase 5, step 1: the fake partner.
+**Next step:** learn Phase 5, then Phase 6 (React).
 
 ## Phases
 
@@ -11,7 +11,7 @@ Last updated: Dec 31, 2026
 - [x] 2. Login and settings: connection API, mapping API, JWT login
 - [x] 3. Partner and mapping: `PartnerClient`, `PartnerRateLimiter`, `FieldMapper`, `/test`
 - [x] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
-- [ ] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
+- [x] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
 - [ ] 6. React: login page and four screens
 - [ ] 7. Quality: seed data, coverage, PIT, Playwright
 - [ ] 8. Delivery: full Docker Compose, Jenkinsfile, environments, AWS plan, README, design.md
@@ -21,14 +21,19 @@ Last updated: Dec 31, 2026
 
 - Start MySQL and RabbitMQ: `docker compose up -d` (Docker Desktop must be running)
 - Backend port 8081, MySQL port 3307 (8080 and 3306 are used by other programs on this laptop)
+- Start the fake partner: `node fake-partner/server.js` (port 9090, the controls are at the top of the file)
 - Run the tests: `mvn test` in `backend/`. They start their own temporary MySQL
 - Never edit `V1__create_tables.sql`. Add a `V2__...sql` file instead
 - `.env` has the admin password as a BCrypt hash. Its `$` signs confuse Docker Compose, so in
   Phase 8 give it to the backend container with `env_file` and `format: raw`
 
-## Still to prove
+## Proven with the real app and the fake partner (Dec 31)
 
-- 3 workers together stay under 60 partner calls a minute (Phase 5, with the fake partner)
+- 3 syncs at once, 7,500 records: at most 55 partner calls in a minute
+- Partner failed at page 6, then the app was killed: the same run finished, no page saved twice
+- Partner stayed down: 3 retries (10, 30, 60 seconds), then FAILED with the reason
+- RabbitMQ off when the sync started: the timer sent the job later
+- MySQL off in the middle of a sync: the sync waited and finished
 
 ## Ask the mentor
 

@@ -118,6 +118,20 @@ class SyncRunTest {
     }
 
     @Test
+    void failureIsCountedAndGivesANewJobNumber() {
+        // given
+        SyncRun run = new SyncRun(2L, TriggerType.MANUAL, NINE);
+
+        // when
+        run.countFailure(TEN);
+
+        // then
+        assertEquals(1, run.getAttempt());
+        assertEquals(2, run.getJobSeq());
+        assertEquals(TEN, run.getLastProgressAt());
+    }
+
+    @Test
     void doneRunCannotBecomeFailed() {
         // given
         SyncRun run = new SyncRun(2L, TriggerType.MANUAL, NINE);

@@ -85,6 +85,18 @@ public class SyncRun {
         this.lastProgressAt = now;
     }
 
+    /** One more failure in a row. The retry gets a new job number, so the old job is ignored. */
+    public void countFailure(Instant now) {
+        this.attempt++;
+        newJob(now);
+    }
+
+    /** A new job for this run. Jobs with an older number are ignored. */
+    public void newJob(Instant now) {
+        this.jobSeq++;
+        this.lastProgressAt = now;
+    }
+
     public void markDone(Instant now) {
         finish(RunStatus.DONE, now);
     }

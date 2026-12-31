@@ -14,12 +14,13 @@ import org.springframework.context.annotation.Import;
 import org.springframework.core.ParameterizedTypeReference;
 
 /** Starts only the RabbitMQ part of the app, with a real RabbitMQ. */
-@SpringBootTest(classes = RabbitConfig.class)
+@SpringBootTest(classes = {RabbitConfig.class, JobSender.class})
 // ServiceConnection... connects us to the temporary RabbitMQ, not the one on the laptop
 @ImportAutoConfiguration({RabbitAutoConfiguration.class, ServiceConnectionAutoConfiguration.class})
 @Import(TestContainersConfig.class)
 class RabbitConfigTest {
 
+    @Autowired private JobSender jobSender;
     @Autowired private RabbitTemplate rabbitTemplate;
 
     @Test
@@ -28,7 +29,7 @@ class RabbitConfigTest {
         SyncJob job = new SyncJob(418L, 2L, 1);
 
         // when
-        rabbitTemplate.convertAndSend(RabbitConfig.MAIN_QUEUE, job);
+        jobSender.send(RabbitConfig.MAIN_QUEUE, job);
         SyncJob received = rabbitTemplate.receiveAndConvert(
                 RabbitConfig.MAIN_QUEUE, 5000, new ParameterizedTypeReference<SyncJob>() { });
 

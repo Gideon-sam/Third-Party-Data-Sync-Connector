@@ -30,13 +30,16 @@ public class RunFinisher {
         }
     }
 
+    /** Gives true if the run is FAILED now because of this call. */
     @Transactional
-    public void markFailed(Long runId, int jobSeq, String reason) {
+    public boolean markFailed(Long runId, int jobSeq, String reason) {
         SyncRun run = runRepository.findByIdForUpdate(runId).orElse(null);
-        if (isStillOurs(run, jobSeq)) {
-            run.markFailed(reason, Instant.now());
-            save(run);
+        if (!isStillOurs(run, jobSeq)) {
+            return false;
         }
+        run.markFailed(reason, Instant.now());
+        save(run);
+        return true;
     }
 
     private boolean isStillOurs(SyncRun run, int jobSeq) {
