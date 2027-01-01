@@ -81,6 +81,7 @@ export function getRunErrors(runId: string, page: number): Promise<Page<RunError
   return callApi('GET', `/runs/${runId}/errors?page=${page - 1}`)
 }
 
+//Browser URL will not change but API request URL changes 
 export function getRuns(filters: RunFilters, page: number): Promise<Page<Run>> {
   let url = `/runs?page=${page - 1}`
   if (filters.connectionId) url += `&connectionId=${filters.connectionId}`

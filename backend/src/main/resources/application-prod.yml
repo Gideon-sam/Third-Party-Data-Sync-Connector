@@ -1,0 +1,18 @@
+# Production: encrypted connections, and no default hosts.
+# The app does not start if one is missing.
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST}:${MYSQL_PORT:3306}/${MYSQL_DATABASE}?connectionTimeZone=UTC&forceConnectionTimeZoneToSession=true&sslMode=REQUIRED
+  rabbitmq:
+    host: ${RABBITMQ_HOST}
+    port: ${RABBITMQ_PORT:5671}
+    ssl:
+      enabled: true
+
+partner:
+  client: http
+  allowed-hosts: ${PARTNER_ALLOWED_HOSTS}
+
+logging:
+  level:
+    com.growfin.datasync: INFO

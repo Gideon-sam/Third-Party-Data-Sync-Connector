@@ -10,31 +10,48 @@ const PAGE_SIZE = 20
 
 function DashboardPage() {
   // 1. Keep
+
+  /*
+  [
+  { "id": 1, "name": "Salesforce" },
+  { "id": 2, "name": "NetSuite" }
+]
+  */
   const [connections, setConnections] = useState<Connection[]>([])
   const [page, setPage] = useState(1)
   const [totalPages, setTotalPages] = useState(1)
   const [loading, setLoading] = useState(true)
-  const [errorMessage, setErrorMessage] = useState('')
+  const [loadError, setLoadError] = useState('') // the list could not be loaded
+  const [errorMessage, setErrorMessage] = useState('') // a button did not work
   const [goodMessage, setGoodMessage] = useState('')
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<Connection | null>(null) // null = a new connection
   const navigate = useNavigate()
 
   // 2. Call
+
+  //Fetch data from backend
   async function loadConnections() {
     try {
       const result = await getConnections(page, PAGE_SIZE)
       setConnections(result.content)
       setTotalPages(result.page.totalPages)
+      setLoadError('') // it works again
+      if (result.content.length === 0 && page > 1) {
+        setPage(page - 1) // the last connection of this page was deleted
+      }
     } catch (error) {
-      setErrorMessage((error as Error).message)
+      setLoadError((error as Error).message)
     }
     setLoading(false)
   }
 
-  // Runs when the screen opens, and when the page number changes
+  // When the screen opens or the page number changes: load now, then again every 3 seconds.
+  // So a running sync shows its counts live
   useEffect(() => {
     loadConnections()
+    const timer = setInterval(loadConnections, 3000)
+    return () => clearInterval(timer) // stop when we leave the screen
   }, [page])
 
   async function handleSync(connection: Connection) {
@@ -88,26 +105,28 @@ function DashboardPage() {
   }
 
   // 3. Show
+  //used conditional rendering
   return (
     <Stack>
       <Group justify="space-between">
         <Title order={2}>Connections</Title>
         <Button onClick={() => openForm(null)}>Add connection</Button>
       </Group>
-
+      {loadError && <Alert color="red">{loadError}</Alert>}
       {errorMessage && <Alert color="red">{errorMessage}</Alert>}
       {goodMessage && <Alert color="green">{goodMessage}</Alert>}
       {loading && <Loader />}
-      {!loading && !errorMessage && connections.length === 0 && <Text>No connections yet. Add your first one.</Text>}
+      {!loading && !loadError && connections.length === 0 && <Text>No connections yet. Add your first one.</Text>}
 
       {connections.length > 0 && (
-        <Table.ScrollContainer minWidth={900}>
+        <Table.ScrollContainer minWidth={1100} className="table-box">
           <Table>
             <Table.Thead>
               <Table.Tr>
                 <Table.Th>Name</Table.Th>
                 <Table.Th>Sync every</Table.Th>
                 <Table.Th>Last sync</Table.Th>
+                <Table.Th>Result</Table.Th>
                 <Table.Th>Records</Table.Th>
                 <Table.Th>Actions</Table.Th>
               </Table.Tr>
@@ -120,16 +139,27 @@ function DashboardPage() {
                   </Table.Td>
                   <Table.Td>{connection.intervalMinutes} min</Table.Td>
                   <Table.Td>
-                    {connection.lastRun ? (
+                    {connection.lastSyncAt ? new Date(connection.lastSyncAt).toLocaleString() : 'Never'}
+                  </Table.Td>
+                  <Table.Td>
+                    {connection.lastRun && (
                       <Link to={`/runs/${connection.lastRun.id}`}>
                         <StatusBadge status={connection.lastRun.status} />
                       </Link>
-                    ) : (
-                      'Never'
                     )}
                   </Table.Td>
                   <Table.Td>
-                    {connection.lastRun && `${connection.lastRun.fetched} fetched, ${connection.lastRun.failed} bad`}
+                    {connection.lastRun && (
+                      <>
+                        <Text size="sm" fw={600}>
+                          {connection.lastRun.fetched} fetched
+                        </Text>
+                        <Text size="xs" c="dimmed">
+                          {connection.lastRun.created} created, {connection.lastRun.updated} updated,{' '}
+                          {connection.lastRun.unchanged} unchanged, {connection.lastRun.failed} bad
+                        </Text>
+                      </>
+                    )}
                   </Table.Td>
                   <Table.Td>
                     <Group gap="xs" wrap="nowrap">

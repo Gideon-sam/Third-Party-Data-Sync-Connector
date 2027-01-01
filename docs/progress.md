@@ -1,8 +1,8 @@
 # Progress
 
-Last updated: Dec 31, 2026
+Last updated: Jan 1, 2027
 
-**Next step:** learn the React screens one by one, then Phase 7 (quality).
+**Next step:** Phase 9, practice. Then the extras, if there is time.
 
 ## Phases
 
@@ -13,19 +13,19 @@ Last updated: Dec 31, 2026
 - [x] 4. Core sync: `SyncService`, RabbitMQ, worker, `RecordWriter`, run APIs
 - [x] 5. Failures: fake partner, retries, dead-letter queue, timer, Try again API
 - [x] 6. React: login page and four screens
-- [ ] 7. Quality: seed data, coverage, PIT, Playwright
-- [ ] 8. Delivery: full Docker Compose, Jenkinsfile, environments, AWS plan, README, design.md
+- [x] 7. Quality: seed data, coverage, PIT, Playwright
+- [x] 8. Delivery: full Docker Compose, Jenkinsfile, environments, AWS plan, README, design.md
 - [ ] 9. Practice: demo, live changes, panel questions
 
 ## Good to know
 
-- Start MySQL and RabbitMQ: `docker compose up -d` (Docker Desktop must be running)
+- Start only MySQL and RabbitMQ: `docker compose up -d mysql rabbitmq` (Docker Desktop must be running)
+- Start everything in Docker: see README.md (the app is then on port 3000)
 - Backend port 8081, MySQL port 3307 (8080 and 3306 are used by other programs on this laptop)
 - Start the fake partner: `node fake-partner/server.js` (port 9090, the controls are at the top of the file)
 - Run the tests: `mvn test` in `backend/`. They start their own temporary MySQL
 - Never edit `V1__create_tables.sql`. Add a `V2__...sql` file instead
-- `.env` has the admin password as a BCrypt hash. Its `$` signs confuse Docker Compose, so in
-  Phase 8 give it to the backend container with `env_file` and `format: raw`
+- `.env` has the admin password as a BCrypt hash. Docker warns about its `$` signs, but it works
 
 ## Proven with the real app and the fake partner (Dec 31)
 
@@ -43,23 +43,23 @@ Last updated: Dec 31, 2026
 ## Final checks (all must pass on Jan 3)
 
 Main features
-- [ ] First sync of `/users`: 10 created. Second sync: 10 unchanged
-- [ ] After a mapping change, the next sync shows the records as updated
+- [x] First sync of `/users`: 10 created. Second sync: 10 unchanged
+- [x] After a mapping change, the next sync shows the records as updated
 - [x] Login, all four screens and Try again work in the browser
 
 When things break
-- [ ] Partner fails at page 6: the sync continues from page 6, no duplicates
+- [x] Partner fails at page 6: the sync continues from page 6, no duplicates
 - [ ] Partner stays down: FAILED after 3 retries, with the reason
-- [ ] Two Sync now clicks at the same moment: one starts, the other gets 409
-- [ ] App killed during a sync: it continues after a restart
+- [x] Two Sync now clicks at the same moment: one starts, the other gets 409
+- [x] App killed during a sync: it continues after a restart
 - [ ] RabbitMQ down when a sync starts: the timer sends the job later
-- [ ] One bad record: saved as an error, the others still sync
-- [ ] Never more than 60 partner calls in a minute
+- [x] One bad record: saved as an error, the others still sync
+- [x] Never more than 60 partner calls in a minute
 
 Quality
-- [ ] The seed script loads 100,000+ sync runs and 100,000+ synced records
-- [ ] History filters are fast with that data
-- [ ] All tests pass, 80%+ line coverage, 60%+ PIT score on the service layer
-- [ ] Every API has integration tests, failures included
-- [ ] Playwright (key flow and history filters) passes 3 times in a row, with no fixed sleeps
-- [ ] Everything runs from a fresh clone using only the README
+- [x] The seed script loads 100,000+ sync runs and 100,000+ synced records
+- [x] History filters are fast with that data
+- [x] All tests pass, 80%+ line coverage, 60%+ PIT score on the service layer
+- [x] Every API has integration tests, failures included
+- [x] Playwright (key flow and history filters) passes 3 times in a row, with no fixed sleeps
+- [x] Everything runs from a fresh clone using only the README

@@ -7,6 +7,7 @@ import type { Run, RunError } from '../types'
 
 function RunPage() {
   // 1. Keep
+  //Tell TypeScript: "I'm sure it's there"
   const id = useParams().id! // from the URL: /runs/5 gives "5"
   const [run, setRun] = useState<Run | null>(null)
   const [badRecords, setBadRecords] = useState<RunError[]>([])
@@ -115,22 +116,24 @@ function RunPage() {
       <Title order={3}>Bad records</Title>
       {badRecords.length === 0 && <Text>{isRunning ? 'Shown when the sync ends' : 'No bad records'}</Text>}
       {badRecords.length > 0 && (
-        <Table>
-          <Table.Thead>
-            <Table.Tr>
-              <Table.Th>Partner ID</Table.Th>
-              <Table.Th>Why it was not saved</Table.Th>
-            </Table.Tr>
-          </Table.Thead>
-          <Table.Tbody>
-            {badRecords.map((record, index) => (
-              <Table.Tr key={index}>
-                <Table.Td>{record.externalId ?? 'Missing'}</Table.Td>
-                <Table.Td>{record.message}</Table.Td>
+        <Table.ScrollContainer minWidth={400} className="table-box">
+          <Table>
+            <Table.Thead>
+              <Table.Tr>
+                <Table.Th>Partner ID</Table.Th>
+                <Table.Th>Why it was not saved</Table.Th>
               </Table.Tr>
-            ))}
-          </Table.Tbody>
-        </Table>
+            </Table.Thead>
+            <Table.Tbody>
+              {badRecords.map((record, index) => (
+                <Table.Tr key={index}>
+                  <Table.Td>{record.externalId ?? 'Missing'}</Table.Td>
+                  <Table.Td>{record.message}</Table.Td>
+                </Table.Tr>
+              ))}
+            </Table.Tbody>
+          </Table>
+        </Table.ScrollContainer>
       )}
       {badTotalPages > 1 && <Pagination value={badPage} onChange={setBadPage} total={badTotalPages} />}
     </Stack>

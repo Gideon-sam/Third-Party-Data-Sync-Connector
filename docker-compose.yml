@@ -13,6 +13,7 @@ services:
       - "127.0.0.1:3307:3306"
     volumes:
       - mysql-data:/var/lib/mysql
+      - ./seed:/seed:ro
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_PASSWORD mysql -h 127.0.0.1 -u $$MYSQL_USER -e 'SELECT 1' $$MYSQL_DATABASE"]
       interval: 5s
@@ -37,6 +38,45 @@ services:
       interval: 10s
       timeout: 10s
       retries: 12
+
+  # A pretend partner that we can break on purpose
+  fake-partner:
+    build: ./fake-partner
+    ports:
+      - "127.0.0.1:9090:9090"
+
+  backend:
+    build: ./backend
+    # raw: the password hash has $ signs, and Docker must not change them
+    env_file:
+      - path: .env
+        format: raw
+    environment:
+      # Inside Docker, each container is found by its service name
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      RABBITMQ_HOST: rabbitmq
+      PARTNER_ALLOWED_HOSTS: jsonplaceholder.typicode.com,fake-partner
+    ports:
+      - "127.0.0.1:8081:8081"
+    depends_on:
+      mysql:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://localhost:8081/actuator/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
   mysql-data:

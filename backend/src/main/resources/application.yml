@@ -1,6 +1,9 @@
 spring:
   application:
     name: data-sync-connector
+  profiles:
+    # dev on a laptop. Staging and production set SPRING_PROFILES_ACTIVE
+    default: dev
   config:
     # Reads the passwords from .env, started from backend/ or from the project folder
     import:

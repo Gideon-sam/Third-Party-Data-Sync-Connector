@@ -1,0 +1,4 @@
+# On a laptop: more detail in the log
+logging:
+  level:
+    com.growfin.datasync: DEBUG

@@ -1,4 +1,4 @@
-import { Alert, Button, Code, Group, Loader, Select, SimpleGrid, Stack, Text, TextInput, Title } from '@mantine/core'
+import { Alert, Autocomplete, Button, Code, Group, Loader, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getConnection, getMappings, previewMappings, saveMappings, testConnection } from '../api'
@@ -84,6 +84,8 @@ function MappingPage() {
     return errorMessage ? <Alert color="red">{errorMessage}</Alert> : <Loader />
   }
 
+  const partnerFields = preview?.original ? fieldNames(preview.original) : []
+
   return (
     <Stack>
       <Title order={2}>Mapping for {connection.name}</Title>
@@ -94,10 +96,12 @@ function MappingPage() {
 
       {rows.map((row, index) => (
         <Group key={index} align="end">
-          <TextInput
+          <Autocomplete
             label="Partner field"
+            placeholder="Pick or type"
+            data={partnerFields}
             value={row.externalField}
-            onChange={(event) => changeRow(index, { ...row, externalField: event.target.value })}
+            onChange={(value) => changeRow(index, { ...row, externalField: value })}
           />
           <Select
             label="Our field"
@@ -149,6 +153,19 @@ function MappingPage() {
       )}
     </Stack>
   )
+}
+
+/** All field names of a record: {id: 1, address: {city: "Salem"}} gives ["id", "address.city"] */
+function fieldNames(record: object, prefix = ''): string[] {
+  const names: string[] = []
+  for (const [name, value] of Object.entries(record)) {
+    if (value !== null && typeof value === 'object') {
+      names.push(...fieldNames(value, prefix + name + '.')) // look inside, such as address
+    } else {
+      names.push(prefix + name)
+    }
+  }
+  return names
 }
 
 export default MappingPage

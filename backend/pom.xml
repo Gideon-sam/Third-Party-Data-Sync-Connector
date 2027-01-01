@@ -135,6 +135,71 @@
                 <groupId>org.springframework.boot</groupId>
                 <artifactId>spring-boot-maven-plugin</artifactId>
             </plugin>
+
+            <!-- Line coverage. "mvn verify" fails under 80%. Report: target/site/jacoco/index.html -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <id>watch-the-tests</id>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report-and-check</id>
+                        <phase>verify</phase>
+                        <goals>
+                            <goal>report</goal>
+                            <goal>check</goal>
+                        </goals>
+                        <configuration>
+                            <rules>
+                                <rule>
+                                    <limits>
+                                        <limit>
+                                            <counter>LINE</counter>
+                                            <minimum>0.80</minimum>
+                                        </limit>
+                                    </limits>
+                                </rule>
+                            </rules>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- Mutation check: changes our service code on purpose and counts how often a test notices.
+                 Run: mvn test-compile pitest:mutationCoverage. Fails under 60%. Report: target/pit-reports -->
+            <plugin>
+                <groupId>org.pitest</groupId>
+                <artifactId>pitest-maven</artifactId>
+                <version>1.31.1</version>
+                <dependencies>
+                    <dependency>
+                        <groupId>org.pitest</groupId>
+                        <artifactId>pitest-junit5-plugin</artifactId>
+                        <version>1.2.3</version>
+                    </dependency>
+                </dependencies>
+                <configuration>
+                    <targetClasses>
+                        <param>com.growfin.datasync.service.*</param>
+                    </targetClasses>
+                    <targetTests>
+                        <param>com.growfin.datasync.service.*Test</param>
+                    </targetTests>
+                    <!-- These start a real MySQL, which is too slow to repeat for every change -->
+                    <excludedTestClasses>
+                        <param>com.growfin.datasync.service.FullSyncTest</param>
+                        <param>com.growfin.datasync.service.TwoClicksTest</param>
+                        <param>com.growfin.datasync.service.TwoWorkersTest</param>
+                    </excludedTestClasses>
+                    <mutationThreshold>60</mutationThreshold>
+                </configuration>
+            </plugin>
         </plugins>
     </build>
 </project>

@@ -5,6 +5,7 @@ import type { Connection } from '../types'
 
 // What the Dashboard gives us
 type Props = {
+  //i need a connection to edit or create if not given 
   connection: Connection | null // null = add a new one
   onSaved: () => void
   onClose: () => void
@@ -44,6 +45,8 @@ function ConnectionForm({ connection, onSaved, onClose }: Props) {
     <Modal opened onClose={onClose} title={connection === null ? 'Add connection' : 'Edit connection'}>
       <form
         onSubmit={(event) => {
+          //without prevent Default When a form is 
+          // submitted, the browser normally reloads the whole page
           event.preventDefault()
           handleSave()
         }}

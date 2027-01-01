@@ -62,13 +62,20 @@ function HistoryPage() {
 
   // changeFilter('status', 'FAILED') keeps the other filters and changes only the status
   function changeFilter(name: string, value: string | null) {
+    //... filters = Copy all the old filters
+    //[name]: Change only this one
+    //when this runs USeEffect RUNS above and page rerenders
+
     setFilters({ ...filters, [name]: value ?? '' })
     setPage(1)
   }
 
+  //nameOf(9)  →  "External Partner A"
   function nameOf(connectionId: number) {
     const connection = connections.find((one) => one.id === connectionId)
     return connection ? connection.name : `Connection ${connectionId}`
+    //one = Sam INC             →  11 === 9 ?  no
+    //one = External Partner A  →   9 === 9 ?  yes, stop here
   }
 
   // 3. Show
@@ -120,7 +127,7 @@ function HistoryPage() {
       {!loading && !errorMessage && runs.length === 0 && <Text>No syncs found.</Text>}
 
       {runs.length > 0 && (
-        <Table.ScrollContainer minWidth={900}>
+        <Table.ScrollContainer minWidth={900} className="table-box">
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -175,3 +182,9 @@ function HistoryPage() {
 }
 
 export default HistoryPage
+
+
+//2027-01-01T08:34:27Z -> 1/1/2027, 2:04:27 PM
+//Row wise display -> Group
+//vertiocal display -> Stack
+//setPage(3) → page changed → useEffect [filters, page] → loadRuns → GET /api/runs?page=2 → the table shows runs 41 to 60

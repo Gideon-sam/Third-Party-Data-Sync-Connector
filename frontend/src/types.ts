@@ -30,6 +30,7 @@ export type ConnectionInput = {
 /** What we get back: the same fields, plus an ID and the last run. */
 export type Connection = ConnectionInput & {
   id: number
+  lastSyncAt: string | null // when the last sync ended
   lastRun: Run | null
 }
 
