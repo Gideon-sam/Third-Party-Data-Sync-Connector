@@ -1,5 +1,7 @@
 # Third-Party Data Sync Connector
 
+[![CI](https://github.com/Gideon-sam/Third-Party-Data-Sync-Connector/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Gideon-sam/Third-Party-Data-Sync-Connector/actions/workflows/ci.yml)
+
 Keeps a local copy of a partner's data. You add a connection to a partner's REST API and choose
 which of its fields go to our fields. The app then copies the records, on a schedule or when you
 press **Sync now**: it adds new records, updates changed ones, and keeps a history of every sync.
@@ -95,6 +97,19 @@ cd frontend      then   npm install   and   npm run dev
 Open http://localhost:5173. Here the fake partner's Base URL is `http://localhost:9090`.
 If the full app is running in Docker, stop it first: both use ports 8081 and 9090.
 
+### Salesforce (optional)
+
+[salesforce-bridge](salesforce-bridge/server.js) lets the app read Salesforce accounts like any other partner.
+It is only for development, and not part of Docker Compose. In Salesforce, make an External Client App with the client
+credentials flow. Put its address, ID and secret in the `SF_` lines of `.env`, then run:
+
+```
+node --env-file=.env salesforce-bridge/server.js
+```
+
+Add a connection: Base URL `http://localhost:9091`, Path `/accounts`, Key field `Id`.
+[sample-accounts.csv](salesforce-bridge/sample-accounts.csv) has 247 made-up companies for Salesforce's Data Import Wizard.
+
 ## Tests
 
 Docker must be running: the tests start their own temporary MySQL and RabbitMQ.
@@ -120,6 +135,23 @@ export E2E_PASSWORD=mypassword        (Linux, Mac, Git Bash)
 $env:E2E_PASSWORD = "mypassword"      (Windows PowerShell)
 npm test
 ```
+
+The JaCoCo coverage report is `backend/target/site/jacoco/index.html`.
+
+## CI on GitHub
+
+Every push runs [ci.yml](.github/workflows/ci.yml). See the **Actions** tab. If one checkpoint fails, the next ones do not start.
+
+| Checkpoint | What it does |
+|---|---|
+| 1. Backend | All tests, JaCoCo coverage (80% or more), SonarQube scan |
+| 2. Mutation check | PIT, 60% or more |
+| 3. Frontend | Lint, type check and build |
+| 4. Full app | Starts everything in Docker with the seed data, and runs the E2E tests 3 times |
+| 5. Images | Only on `main`: publishes the backend and frontend images to GitHub |
+
+Checkpoints 1 to 3 run at the same time. The reports are at the bottom of each run page.
+The SonarQube scan needs a repository secret named `SONAR_TOKEN`. Without it, only that step is skipped.
 
 ## Environments
 
