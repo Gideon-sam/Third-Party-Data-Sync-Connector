@@ -1,6 +1,6 @@
 # AWS deployment plan
 
-This is a plan. The app is not on AWS yet.
+This is the plan for production. A smaller demo runs on AWS now: see [aws/README.md](../aws/README.md).
 
 ## The services
 
