@@ -174,6 +174,7 @@ It needs the plugins Pipeline, JUnit and Credentials Binding, and two credential
 
 ## More
 
+- [Architecture diagram](docs/architecture.png), and the [editable file](docs/architecture.excalidraw) for excalidraw.com
 - [Design](docs/design.md): the parts, the tables, the API and why it is built this way
 - [Every flow in detail](docs/flows.md)
 - [The demo on AWS](aws/README.md)
