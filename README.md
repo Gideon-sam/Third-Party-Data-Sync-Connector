@@ -40,7 +40,7 @@ It prints `admin:$2y$10$...`. The hash is the part **after** `admin:`.
 
 ```
 docker compose up -d --build --wait
-docker compose exec mysql sh /seed/seed.sh
+docker compose exec mysql sh seed/seed.sh
 ```
 
 The first start takes a few minutes. The seed script adds 10 connections, 100,000 records and
@@ -85,7 +85,11 @@ docker compose down -v    (deletes the data too)
 
 ## Run it for development
 
-Needs Java 17, Maven and Node 24. Use one terminal for each of the last three:
+Needs Java 17, Maven and Node 24. Run `npm install` in `frontend` once.
+
+**On Windows,** double-click `start-app.cmd`. It starts everything, each server in its own window.
+
+**By hand,** use one terminal for each of the last three:
 
 ```
 docker compose up -d mysql rabbitmq

@@ -1,6 +1,6 @@
 # Progress
 
-Last updated: Jan 1, 2027
+Last updated: Jan 2, 2027
 
 **Next step:** Phase 9, practice. Then the extras, if there is time.
 
@@ -19,6 +19,7 @@ Last updated: Jan 1, 2027
 
 ## Good to know
 
+- Start everything on Windows: double-click `start-app.cmd`
 - Start only MySQL and RabbitMQ: `docker compose up -d mysql rabbitmq` (Docker Desktop must be running)
 - Start everything in Docker: see README.md (the app is then on port 3000)
 - Backend port 8081, MySQL port 3307 (8080 and 3306 are used by other programs on this laptop)
@@ -49,10 +50,10 @@ Main features
 
 When things break
 - [x] Partner fails at page 6: the sync continues from page 6, no duplicates
-- [ ] Partner stays down: FAILED after 3 retries, with the reason
+- [x] Partner stays down: FAILED after 3 retries, with the reason
 - [x] Two Sync now clicks at the same moment: one starts, the other gets 409
 - [x] App killed during a sync: it continues after a restart
-- [ ] RabbitMQ down when a sync starts: the timer sends the job later
+- [x] RabbitMQ down when a sync starts: the timer sends the job later (about 6 minutes)
 - [x] One bad record: saved as an error, the others still sync
 - [x] Never more than 60 partner calls in a minute
 

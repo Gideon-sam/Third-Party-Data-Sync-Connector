@@ -1,3 +1,6 @@
 # These files run inside Linux containers, so they must keep Linux line endings
 *.sh   text eol=lf
 *.conf text eol=lf
+
+# Windows needs its own line endings here
+*.cmd  text eol=crlf
