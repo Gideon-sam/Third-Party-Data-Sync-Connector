@@ -11,7 +11,7 @@ if errorlevel 1 (
   exit /b 1
 )
 
-start "" /min /d backend conhost cmd /k "title BACKEND 8081 & mvn spring-boot:run"
+start "" /min /d backend conhost cmd /k "title BACKEND 8081 & set LOGGING_FILE_NAME=logs/app.log& mvn spring-boot:run"
 start "" /min conhost cmd /k "title FAKE PARTNER 9090 & node fake-partner/server.js"
 start "" /min conhost cmd /k "title SALESFORCE BRIDGE 9091 & node --env-file=.env salesforce-bridge/server.js"
 start "" /min /d frontend conhost cmd /k "title REACT 5173 & npm run dev"

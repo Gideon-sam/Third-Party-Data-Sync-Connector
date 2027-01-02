@@ -45,6 +45,12 @@ spring:
       mail.smtp.timeout: 5000
       mail.smtp.writetimeout: 5000
 
+logging:
+  structured:
+    format:
+      # If we write a log file, each line is JSON. Datadog then shows a stack trace as one error
+      file: logstash
+
 alert:
   # Who gets the alert mails. Empty = no mails
   mail-to: ${MAIL_TO:}

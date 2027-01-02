@@ -78,6 +78,19 @@ services:
       backend:
         condition: service_healthy
 
+  # Optional: sends the backend log to Datadog. Starts only with "--profile datadog"
+  datadog:
+    image: datadog/agent:7
+    profiles: ["datadog"]
+    environment:
+      DD_API_KEY: ${DD_API_KEY:-}
+      DD_SITE: ${DD_SITE:-datadoghq.com}
+      DD_HOSTNAME: data-sync-laptop
+      DD_LOGS_ENABLED: "true"
+    volumes:
+      - ./backend/logs:/logs:ro
+      - ./docker/datadog-logs.yaml:/etc/datadog-agent/conf.d/data-sync.d/conf.yaml:ro
+
 volumes:
   mysql-data:
   rabbitmq-data:

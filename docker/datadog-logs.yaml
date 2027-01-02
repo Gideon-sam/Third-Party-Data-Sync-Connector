@@ -1,0 +1,6 @@
+# Tells the Datadog agent which file to read
+logs:
+  - type: file
+    path: /logs/app.log
+    service: data-sync
+    source: java

@@ -174,4 +174,6 @@ It needs the plugins Pipeline, JUnit and Credentials Binding, and two credential
 - [Design](docs/design.md): the parts, the tables, the API and why it is built this way
 - [Every flow in detail](docs/flows.md)
 - [The demo on AWS](aws/README.md)
+- [Speed tests: k6 and JMeter](load-test/README.md)
+- [Monitoring with Datadog](docs/monitoring.md)
 - [AWS deployment plan](docs/deployment.md)
