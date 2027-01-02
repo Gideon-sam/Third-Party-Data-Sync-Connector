@@ -11,19 +11,25 @@ function Layout() {
 
   return (
     <>
-      <Group className="menu">
-        <img src="/growfin-logo.png" alt="Growfin" width={80} />
-        <Button component={Link} to="/" variant="subtle">
-          Dashboard
-        </Button>
-        <Button component={Link} to="/history" variant="subtle">
-          Sync history
-        </Button>
-        <Button onClick={logout} variant="subtle" color="gray" ml="auto">
-          Logout
-        </Button>
-      </Group>
-      <Container size="xl" py="lg">
+      <div className="menu">
+        {/* fluid = full width. The same as the page below, so the logo and the title line up */}
+        <Container fluid px="xl">
+          {/* baseline: the word Growfin and the button texts stand on the same line */}
+          <Group align="baseline">
+            <img src="/growfin-logo.png" alt="Growfin" width={80} />
+            <Button component={Link} to="/" variant="subtle">
+              Dashboard
+            </Button>
+            <Button component={Link} to="/history" variant="subtle">
+              Sync history
+            </Button>
+            <Button onClick={logout} variant="subtle" color="gray" ml="auto">
+              Logout
+            </Button>
+          </Group>
+        </Container>
+      </div>
+      <Container fluid px="xl" py="lg">
         <Outlet /> {/* the screen for this URL */}
       </Container>
     </>
