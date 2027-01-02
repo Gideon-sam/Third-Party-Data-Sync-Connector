@@ -63,7 +63,7 @@ After the commit:
 5. Send the job {runId, connectionId, jobSeq} to `sync.main`.
    If RabbitMQ is down, log it and continue. The timer will resend it.
    `JobSender` also asks `AlertMailer` for a mail: in the background, at most one every 30 minutes,
-   and only if the `MAIL_` settings are filled in. If the mail fails, it is only logged.
+   sent with SendGrid, and only if `MAIL_TO` is filled in. If the mail fails, it is only logged.
 6. Return the run ID. The controller replies 202 {"runId": 418, "status": "RUNNING"}
 
 A connection with active = false can still be synced by hand. Only the timer ignores it.

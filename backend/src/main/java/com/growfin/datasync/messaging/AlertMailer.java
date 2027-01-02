@@ -18,7 +18,7 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Component;
 
-/** Sends a Gmail when RabbitMQ does not answer. Without the MAIL_ settings, it does nothing. */
+/** Sends a mail with SendGrid when RabbitMQ does not answer. Without MAIL_TO, it does nothing. */
 @Component
 public class AlertMailer {
 
@@ -61,14 +61,14 @@ public class AlertMailer {
 
     public AlertMailer(
             JavaMailSender mailSender,
-            @Value("${spring.mail.username}") String from,
+            @Value("${alert.mail-from}") String from,
             @Value("${alert.mail-to}") String to) {
         this.mailSender = mailSender;
         this.from = from;
         this.to = to;
     }
 
-    /** Async: runs in the background, so "Sync now" does not wait for Gmail. */
+    /** Async: runs in the background, so "Sync now" does not wait for SendGrid. */
     @Async
     public synchronized void rabbitIsDown(SyncJob job) {
         boolean sentRecently = lastMailAt.plus(GAP).isAfter(Instant.now());
