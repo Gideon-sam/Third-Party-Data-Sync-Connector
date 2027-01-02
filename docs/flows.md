@@ -221,12 +221,14 @@ Every API needs a JWT except `/actuator/health` and `POST /api/auth/login`.
 | GET, PUT /api/connections/{id}/mappings | 200 | PUT: 400, 409 while a sync is running |
 | POST /api/connections/{id}/test | 200 | 502 |
 | POST /api/connections/{id}/sync | 202 | 400, 409 |
+| GET /api/connections/{id}/records.csv | 200, a CSV file with all saved records | |
 | GET /api/runs | 200 | 400 for a bad filter |
 | GET /api/runs/{id} | 200 | |
 | GET /api/runs/{id}/errors | 200 | |
 | POST /api/runs/{id}/retry | 202 | 400, 409 |
 
 - Bad input -> 400 with field errors. Unknown ID -> 404. No valid token -> 401
+- Export CSV: a text that starts with = + - or @ gets a ' in front, so Excel does not run it as a formula
 - ALL lists are in pages (connections, runs and run errors), newest first, at most 100 per page
 - GET /api/connections also returns the last run (status and counts) for the dashboard
 - /api/runs filters: connectionId, trigger, status, from, to.

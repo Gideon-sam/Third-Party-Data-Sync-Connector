@@ -10,5 +10,7 @@ public interface SyncedRecordRepository extends JpaRepository<SyncedRecord, Long
     /** Reads all existing records of one page with a single query. */
     List<SyncedRecord> findByConnectionIdAndExternalIdIn(Long connectionId, Collection<String> externalIds);
 
+    List<SyncedRecord> findByConnectionIdOrderById(Long connectionId);
+
     boolean existsByConnectionId(Long connectionId);
 }

@@ -43,6 +43,23 @@ export function deleteConnection(id: number): Promise<void> {
   return callApi('DELETE', `/connections/${id}`)
 }
 
+/** Downloads all saved records. A normal link cannot send our token, so we use fetch. */
+export async function exportCsv(connection: Connection) {
+  const response = await fetch(`/api/connections/${connection.id}/records.csv`, {
+    headers: { Authorization: 'Bearer ' + sessionStorage.getItem('token') },
+  })
+  if (response.status === 401) {
+    logout()
+  }
+  if (!response.ok) {
+    await readReply(response) // throws the error message
+  }
+  const link = document.createElement('a')
+  link.href = URL.createObjectURL(await response.blob())
+  link.download = `${connection.name}.csv`
+  link.click()
+}
+
 // ---------- Mappings ----------
 
 export function getMappings(connectionId: string): Promise<MappingRow[]> {

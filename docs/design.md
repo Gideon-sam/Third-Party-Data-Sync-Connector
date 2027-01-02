@@ -117,6 +117,7 @@ without details). The table shows only what is special.
 | `PUT /api/connections/{id}/mappings` | `{mappings: [mapping rows]}` | 200 `[mapping rows]` | 400 key field not mapped, 409 a sync is running |
 | `POST /api/connections/{id}/test` | Nothing, or `{mappings: [...]}` to try unsaved rows | 200 `{original, mapped}` | 502 partner cannot be reached |
 | `POST /api/connections/{id}/sync` | | 202 `{runId, status}` | 400 key field not mapped, 409 a sync is running |
+| `GET /api/connections/{id}/records.csv` | | 200 a CSV file with all saved records | |
 | `GET /api/runs` | `?connectionId=&trigger=&status=&from=&to=&page=&size=` | 200 list of runs | 400 wrong filter |
 | `GET /api/runs/{id}` | | 200 the run | |
 | `GET /api/runs/{id}/errors` | `?page=0&size=20` | 200 list of `{externalId, message}` | |

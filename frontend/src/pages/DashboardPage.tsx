@@ -1,7 +1,7 @@
 import { Alert, Badge, Button, Group, Loader, Pagination, Stack, Table, Text, Title } from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { deleteConnection, getConnections, startSync, testConnection } from '../api'
+import { deleteConnection, exportCsv, getConnections, startSync, testConnection } from '../api'
 import StatusBadge from '../components/StatusBadge'
 import type { Connection } from '../types'
 import ConnectionForm from './ConnectionForm'
@@ -74,6 +74,15 @@ function DashboardPage() {
     }
   }
 
+  async function handleExport(connection: Connection) {
+    clearMessages()
+    try {
+      await exportCsv(connection)
+    } catch (error) {
+      setErrorMessage(`${connection.name}: ${(error as Error).message}`)
+    }
+  }
+
   async function handleDelete(connection: Connection) {
     if (!window.confirm(`Delete ${connection.name} and all its records?`)) {
       return
@@ -119,7 +128,7 @@ function DashboardPage() {
       {!loading && !loadError && connections.length === 0 && <Text>No connections yet. Add your first one.</Text>}
 
       {connections.length > 0 && (
-        <Table.ScrollContainer minWidth={1100} className="table-box">
+        <Table.ScrollContainer minWidth={1200} className="table-box">
           <Table>
             <Table.Thead>
               <Table.Tr>
@@ -171,6 +180,9 @@ function DashboardPage() {
                       </Button>
                       <Button size="xs" variant="light" component={Link} to={`/connections/${connection.id}/mapping`}>
                         Mapping
+                      </Button>
+                      <Button size="xs" variant="light" onClick={() => handleExport(connection)}>
+                        Export CSV
                       </Button>
                       <Button size="xs" variant="light" onClick={() => openForm(connection)}>
                         Edit
