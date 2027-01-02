@@ -45,11 +45,11 @@ SERVER=$(aws ec2 run-instances --image-id $IMAGE --instance-type m7i-flex.large 
 aws ec2 wait instance-running --instance-ids $SERVER
 
 # 4. Load balancer: one fixed address, and a health check every 10 seconds
-TARGET=$(aws elbv2 create-target-group --name data-sync-tg --protocol HTTP --port 80 --vpc-id $VPC \
+TARGET=$(aws elbv2 create-target-group --name third-party-data-sync-growfin --protocol HTTP --port 80 --vpc-id $VPC \
   --health-check-path / --health-check-interval-seconds 10 --healthy-threshold-count 2 \
   --query 'TargetGroups[0].TargetGroupArn' --output text)
 aws elbv2 register-targets --target-group-arn $TARGET --targets Id=$SERVER
-ALB=$(aws elbv2 create-load-balancer --name data-sync-alb --subnets $SUBNETS --security-groups $ALB_SG \
+ALB=$(aws elbv2 create-load-balancer --name third-party-data-sync-growfin --subnets $SUBNETS --security-groups $ALB_SG \
   --query 'LoadBalancers[0].LoadBalancerArn' --output text)
 aws elbv2 create-listener --load-balancer-arn $ALB --protocol HTTP --port 80 \
   --default-actions Type=forward,TargetGroupArn=$TARGET
