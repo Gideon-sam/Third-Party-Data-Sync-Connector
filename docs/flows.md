@@ -62,6 +62,8 @@ In one transaction (use `TransactionTemplate`, so the commit is finished before 
 After the commit:
 5. Send the job {runId, connectionId, jobSeq} to `sync.main`.
    If RabbitMQ is down, log it and continue. The timer will resend it.
+   `JobSender` also asks `AlertMailer` for a mail: in the background, at most one every 30 minutes,
+   and only if the `MAIL_` settings are filled in. If the mail fails, it is only logged.
 6. Return the run ID. The controller replies 202 {"runId": 418, "status": "RUNNING"}
 
 A connection with active = false can still be synced by hand. Only the timer ignores it.
@@ -193,6 +195,18 @@ It is one small Node.js file, in its own Docker container, on port 9090.
 
 Which one to use: JSONPlaceholder for the first simple sync, the fake partner for failures
 and the demo, `MockPartnerClient` for fast tests without a network.
+
+## Salesforce bridge (optional extra)
+
+A small server on port 9091. It makes Salesforce look like a normal partner, so the sync code does not change.
+
+1. Our app asks for `/accounts?_page=2&_limit=100`.
+2. The bridge asks Salesforce for accounts with `LIMIT 100 OFFSET 100`, and sends its token.
+3. If Salesforce says 401 (no token, or too old), the bridge logs in and asks once more.
+4. It returns only the list of accounts.
+
+- It listens only on `127.0.0.1`, because it has no login of its own.
+- Salesforce allows an offset up to 2,000, so it is for small accounts lists.
 
 ## API
 

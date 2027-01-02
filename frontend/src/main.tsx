@@ -1,4 +1,5 @@
 import '@fontsource-variable/inter'
+import '@fontsource-variable/plus-jakarta-sans'
 import { MantineProvider } from '@mantine/core'
 import '@mantine/core/styles.css'
 import './styles.css'
@@ -9,7 +10,12 @@ import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <MantineProvider theme={{ fontFamily: 'Inter Variable, sans-serif' }}>
+    <MantineProvider
+      theme={{
+        fontFamily: 'Inter Variable, sans-serif',
+        headings: { fontFamily: 'Plus Jakarta Sans Variable, sans-serif' }, // the page titles
+      }}
+    >
       <BrowserRouter>
         <App />
       </BrowserRouter>

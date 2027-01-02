@@ -1,0 +1,196 @@
+# Runs on GitHub after every push. Each job is one checkpoint: if it fails, the jobs after it do not start.
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch: # a "Run workflow" button on GitHub
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: 1. Backend tests, JaCoCo, SonarQube
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # SonarQube needs the full history to know which lines are new
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Run all backend tests (fails under 80% line coverage)
+        working-directory: backend
+        run: mvn -B clean verify
+
+      - name: Show the coverage on the run page
+        working-directory: backend
+        run: |
+          awk -F, 'NR > 1 { missed += $8; covered += $9 }
+            END { printf "### JaCoCo line coverage: %.1f%%\n%d of %d lines are tested\n", 100 * covered / (covered + missed), covered, covered + missed }' \
+            target/site/jacoco/jacoco.csv >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Save the JaCoCo report
+        uses: actions/upload-artifact@v7
+        with:
+          name: jacoco-report
+          path: backend/target/site/jacoco
+
+      - name: Get the libraries SonarQube needs to understand the Java code
+        if: env.SONAR_TOKEN != ''
+        working-directory: backend
+        run: mvn -B -q dependency:copy-dependencies
+
+      - name: Send the code and the coverage to SonarQube Cloud
+        if: env.SONAR_TOKEN != ''
+        uses: SonarSource/sonarqube-scan-action@v9
+
+      - name: Say that SonarQube was skipped
+        if: env.SONAR_TOKEN == ''
+        run: echo "::notice::SonarQube was skipped, because the SONAR_TOKEN secret is not set"
+
+  mutation:
+    name: 2. Mutation check (PIT)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: maven
+
+      - name: Change the service code on purpose and see if a test notices (fails under 60%)
+        working-directory: backend
+        run: mvn -B test-compile pitest:mutationCoverage
+
+      - name: Save the PIT report
+        uses: actions/upload-artifact@v7
+        with:
+          name: pit-report
+          path: backend/target/pit-reports
+
+  frontend:
+    name: 3. Frontend lint and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install the packages
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Check the types and build
+        run: npm run build
+
+  e2e:
+    name: 4. Full app in Docker, E2E tests
+    needs: [backend, mutation, frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Make a .env file with random passwords, only for this run
+        run: |
+          PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$PASSWORD"
+          echo "E2E_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+          HASH=$(docker run --rm httpd:2.4-alpine htpasswd -nbBC 10 admin "$PASSWORD" | head -1 | cut -d: -f2)
+          {
+            echo "MYSQL_DATABASE=data_sync"
+            echo "MYSQL_USER=data_sync"
+            echo "MYSQL_PASSWORD=$(openssl rand -hex 16)"
+            echo "MYSQL_ROOT_PASSWORD=$(openssl rand -hex 16)"
+            echo "RABBITMQ_USER=data_sync"
+            echo "RABBITMQ_PASSWORD=$(openssl rand -hex 16)"
+            echo "JWT_SECRET=$(openssl rand -hex 32)"
+            echo "ADMIN_USERNAME=admin"
+            echo "ADMIN_PASSWORD_HASH=$HASH"
+          } > .env
+
+      - name: Start the full app
+        run: docker compose up -d --build --wait
+
+      - name: Load the seed data
+        run: docker compose exec -T mysql sh /seed/seed.sh
+
+      - name: Set up Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Install Playwright
+        working-directory: e2e
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Run the E2E tests 3 times in a row
+        working-directory: e2e
+        run: npm test && npm test && npm test
+
+      - name: Show the backend log if something failed
+        if: failure()
+        run: docker compose logs --tail 200 backend
+
+      - name: Save the Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: e2e/playwright-report
+          if-no-files-found: ignore
+
+  images:
+    name: 5. Publish the Docker images
+    needs: e2e
+    # Only tested code from main is published
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v7
+
+      - name: Log in to the GitHub image store
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+
+      - name: Build and publish the backend and the frontend
+        run: |
+          OWNER=$(echo "$GITHUB_REPOSITORY_OWNER" | tr '[:upper:]' '[:lower:]')
+          for APP in backend frontend; do
+            IMAGE=ghcr.io/$OWNER/data-sync-$APP
+            docker build -t "$IMAGE:$GITHUB_SHA" -t "$IMAGE:latest" "$APP"
+            docker push --all-tags "$IMAGE"
+          done

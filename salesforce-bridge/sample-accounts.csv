@@ -1,0 +1,248 @@
+Account Name,Billing City,Industry,Annual Revenue
+Bluepeak Foods,Chennai,Food & Beverage,50000
+Marigold Foods,Madurai,Food & Beverage,235000
+Ironwood Foods,Bengaluru,Food & Beverage,420000
+Silverline Foods,Mumbai,Food & Beverage,605000
+Lotus Foods,Hyderabad,Food & Beverage,790000
+Redstone Foods,Pune,Food & Beverage,975000
+Kaveri Foods,Coimbatore,Food & Beverage,160000
+Northgate Foods,Chennai,Food & Beverage,345000
+Sunbeam Foods,Madurai,Food & Beverage,530000
+Oakfield Foods,Bengaluru,Food & Beverage,715000
+Tidewater Foods,Mumbai,Food & Beverage,900000
+Falcon Foods,Hyderabad,Food & Beverage,85000
+Greenleaf Foods,Pune,Food & Beverage,270000
+Horizon Foods,Coimbatore,Food & Beverage,455000
+Jasmine Foods,Chennai,Food & Beverage,640000
+Kestrel Foods,Madurai,Food & Beverage,825000
+Lakeview Foods,Bengaluru,Food & Beverage,1010000
+Monsoon Foods,Mumbai,Food & Beverage,195000
+Nimbus Foods,Hyderabad,Food & Beverage,380000
+Orchid Foods,Pune,Food & Beverage,565000
+Palmyra Foods,Coimbatore,Food & Beverage,750000
+Quartz Foods,Chennai,Food & Beverage,935000
+Riverbend Foods,Madurai,Food & Beverage,120000
+Saffron Foods,Bengaluru,Food & Beverage,305000
+Tamarind Foods,Mumbai,Food & Beverage,490000
+Umbra Foods,Hyderabad,Food & Beverage,675000
+Vaigai Foods,Pune,Food & Beverage,860000
+Westbrook Foods,Coimbatore,Food & Beverage,1045000
+Yellowfin Foods,Chennai,Food & Beverage,230000
+Zephyr Foods,Madurai,Food & Beverage,415000
+Amberly Foods,Bengaluru,Food & Beverage,600000
+Banyan Foods,Mumbai,Food & Beverage,785000
+Copperhill Foods,Hyderabad,Food & Beverage,970000
+Driftwood Foods,Pune,Food & Beverage,155000
+Everglen Foods,Coimbatore,Food & Beverage,340000
+Foxglove Foods,Chennai,Food & Beverage,525000
+Granite Foods,Madurai,Food & Beverage,710000
+Hazelnut Foods,Bengaluru,Food & Beverage,895000
+Indigo Foods,Mumbai,Food & Beverage,80000
+Juniper Foods,Hyderabad,Food & Beverage,265000
+Kingfisher Foods,Pune,Food & Beverage,450000
+Lavender Foods,Coimbatore,Food & Beverage,635000
+Mapleton Foods,Chennai,Food & Beverage,820000
+Nutmeg Foods,Madurai,Food & Beverage,1005000
+Opaline Foods,Bengaluru,Food & Beverage,190000
+Pinecrest Foods,Mumbai,Food & Beverage,375000
+Quillon Foods,Hyderabad,Food & Beverage,560000
+Rosewood Foods,Pune,Food & Beverage,745000
+Starling Foods,Coimbatore,Food & Beverage,930000
+Thornbury Foods,Chennai,Food & Beverage,115000
+Bluepeak Motors,Madurai,Manufacturing,505000
+Marigold Motors,Bengaluru,Manufacturing,690000
+Ironwood Motors,Mumbai,Manufacturing,875000
+Silverline Motors,Hyderabad,Manufacturing,60000
+Lotus Motors,Pune,Manufacturing,245000
+Redstone Motors,Coimbatore,Manufacturing,430000
+Kaveri Motors,Chennai,Manufacturing,615000
+Northgate Motors,Madurai,Manufacturing,800000
+Sunbeam Motors,Bengaluru,Manufacturing,985000
+Oakfield Motors,Mumbai,Manufacturing,170000
+Tidewater Motors,Hyderabad,Manufacturing,355000
+Falcon Motors,Pune,Manufacturing,540000
+Greenleaf Motors,Coimbatore,Manufacturing,725000
+Horizon Motors,Chennai,Manufacturing,910000
+Jasmine Motors,Madurai,Manufacturing,95000
+Kestrel Motors,Bengaluru,Manufacturing,280000
+Lakeview Motors,Mumbai,Manufacturing,465000
+Monsoon Motors,Hyderabad,Manufacturing,650000
+Nimbus Motors,Pune,Manufacturing,835000
+Orchid Motors,Coimbatore,Manufacturing,1020000
+Palmyra Motors,Chennai,Manufacturing,205000
+Quartz Motors,Madurai,Manufacturing,390000
+Riverbend Motors,Bengaluru,Manufacturing,575000
+Saffron Motors,Mumbai,Manufacturing,760000
+Tamarind Motors,Hyderabad,Manufacturing,945000
+Umbra Motors,Pune,Manufacturing,130000
+Vaigai Motors,Coimbatore,Manufacturing,315000
+Westbrook Motors,Chennai,Manufacturing,500000
+Yellowfin Motors,Madurai,Manufacturing,685000
+Zephyr Motors,Bengaluru,Manufacturing,870000
+Amberly Motors,Mumbai,Manufacturing,55000
+Banyan Motors,Hyderabad,Manufacturing,240000
+Copperhill Motors,Pune,Manufacturing,425000
+Driftwood Motors,Coimbatore,Manufacturing,610000
+Everglen Motors,Chennai,Manufacturing,795000
+Foxglove Motors,Madurai,Manufacturing,980000
+Granite Motors,Bengaluru,Manufacturing,165000
+Hazelnut Motors,Mumbai,Manufacturing,350000
+Indigo Motors,Hyderabad,Manufacturing,535000
+Juniper Motors,Pune,Manufacturing,720000
+Kingfisher Motors,Coimbatore,Manufacturing,905000
+Lavender Motors,Chennai,Manufacturing,90000
+Mapleton Motors,Madurai,Manufacturing,275000
+Nutmeg Motors,Bengaluru,Manufacturing,460000
+Opaline Motors,Mumbai,Manufacturing,645000
+Pinecrest Motors,Hyderabad,Manufacturing,830000
+Quillon Motors,Pune,Manufacturing,1015000
+Rosewood Motors,Coimbatore,Manufacturing,200000
+Starling Motors,Chennai,Manufacturing,385000
+Thornbury Motors,Madurai,Manufacturing,570000
+Bluepeak Software,Bengaluru,Technology,960000
+Marigold Software,Mumbai,Technology,145000
+Ironwood Software,Hyderabad,Technology,330000
+Silverline Software,Pune,Technology,515000
+Lotus Software,Coimbatore,Technology,700000
+Redstone Software,Chennai,Technology,885000
+Kaveri Software,Madurai,Technology,70000
+Northgate Software,Bengaluru,Technology,255000
+Sunbeam Software,Mumbai,Technology,440000
+Oakfield Software,Hyderabad,Technology,625000
+Tidewater Software,Pune,Technology,810000
+Falcon Software,Coimbatore,Technology,995000
+Greenleaf Software,Chennai,Technology,180000
+Horizon Software,Madurai,Technology,365000
+Jasmine Software,Bengaluru,Technology,550000
+Kestrel Software,Mumbai,Technology,735000
+Lakeview Software,Hyderabad,Technology,920000
+Monsoon Software,Pune,Technology,105000
+Nimbus Software,Coimbatore,Technology,290000
+Orchid Software,Chennai,Technology,475000
+Palmyra Software,Madurai,Technology,660000
+Quartz Software,Bengaluru,Technology,845000
+Riverbend Software,Mumbai,Technology,1030000
+Saffron Software,Hyderabad,Technology,215000
+Tamarind Software,Pune,Technology,400000
+Umbra Software,Coimbatore,Technology,585000
+Vaigai Software,Chennai,Technology,770000
+Westbrook Software,Madurai,Technology,955000
+Yellowfin Software,Bengaluru,Technology,140000
+Zephyr Software,Mumbai,Technology,325000
+Amberly Software,Hyderabad,Technology,510000
+Banyan Software,Pune,Technology,695000
+Copperhill Software,Coimbatore,Technology,880000
+Driftwood Software,Chennai,Technology,65000
+Everglen Software,Madurai,Technology,250000
+Foxglove Software,Bengaluru,Technology,435000
+Granite Software,Mumbai,Technology,620000
+Hazelnut Software,Hyderabad,Technology,805000
+Indigo Software,Pune,Technology,990000
+Juniper Software,Coimbatore,Technology,175000
+Kingfisher Software,Chennai,Technology,360000
+Lavender Software,Madurai,Technology,545000
+Mapleton Software,Bengaluru,Technology,730000
+Nutmeg Software,Mumbai,Technology,915000
+Opaline Software,Hyderabad,Technology,100000
+Pinecrest Software,Pune,Technology,285000
+Quillon Software,Coimbatore,Technology,470000
+Rosewood Software,Chennai,Technology,655000
+Starling Software,Madurai,Technology,840000
+Thornbury Software,Bengaluru,Technology,1025000
+Bluepeak Hospitals,Mumbai,Healthcare,415000
+Marigold Hospitals,Hyderabad,Healthcare,600000
+Ironwood Hospitals,Pune,Healthcare,785000
+Silverline Hospitals,Coimbatore,Healthcare,970000
+Lotus Hospitals,Chennai,Healthcare,155000
+Redstone Hospitals,Madurai,Healthcare,340000
+Kaveri Hospitals,Bengaluru,Healthcare,525000
+Northgate Hospitals,Mumbai,Healthcare,710000
+Sunbeam Hospitals,Hyderabad,Healthcare,895000
+Oakfield Hospitals,Pune,Healthcare,80000
+Tidewater Hospitals,Coimbatore,Healthcare,265000
+Falcon Hospitals,Chennai,Healthcare,450000
+Greenleaf Hospitals,Madurai,Healthcare,635000
+Horizon Hospitals,Bengaluru,Healthcare,820000
+Jasmine Hospitals,Mumbai,Healthcare,1005000
+Kestrel Hospitals,Hyderabad,Healthcare,190000
+Lakeview Hospitals,Pune,Healthcare,375000
+Monsoon Hospitals,Coimbatore,Healthcare,560000
+Nimbus Hospitals,Chennai,Healthcare,745000
+Orchid Hospitals,Madurai,Healthcare,930000
+Palmyra Hospitals,Bengaluru,Healthcare,115000
+Quartz Hospitals,Mumbai,Healthcare,300000
+Riverbend Hospitals,Hyderabad,Healthcare,485000
+Saffron Hospitals,Pune,Healthcare,670000
+Tamarind Hospitals,Coimbatore,Healthcare,855000
+Umbra Hospitals,Chennai,Healthcare,1040000
+Vaigai Hospitals,Madurai,Healthcare,225000
+Westbrook Hospitals,Bengaluru,Healthcare,410000
+Yellowfin Hospitals,Mumbai,Healthcare,595000
+Zephyr Hospitals,Hyderabad,Healthcare,780000
+Amberly Hospitals,Pune,Healthcare,965000
+Banyan Hospitals,Coimbatore,Healthcare,150000
+Copperhill Hospitals,Chennai,Healthcare,335000
+Driftwood Hospitals,Madurai,Healthcare,520000
+Everglen Hospitals,Bengaluru,Healthcare,705000
+Foxglove Hospitals,Mumbai,Healthcare,890000
+Granite Hospitals,Hyderabad,Healthcare,75000
+Hazelnut Hospitals,Pune,Healthcare,260000
+Indigo Hospitals,Coimbatore,Healthcare,445000
+Juniper Hospitals,Chennai,Healthcare,630000
+Kingfisher Hospitals,Madurai,Healthcare,815000
+Lavender Hospitals,Bengaluru,Healthcare,1000000
+Mapleton Hospitals,Mumbai,Healthcare,185000
+Nutmeg Hospitals,Hyderabad,Healthcare,370000
+Opaline Hospitals,Pune,Healthcare,555000
+Pinecrest Hospitals,Coimbatore,Healthcare,740000
+Quillon Hospitals,Chennai,Healthcare,925000
+Rosewood Hospitals,Madurai,Healthcare,110000
+Starling Hospitals,Bengaluru,Healthcare,295000
+Thornbury Hospitals,Mumbai,Healthcare,480000
+Bluepeak Logistics,Hyderabad,Transportation,870000
+Marigold Logistics,Pune,Transportation,55000
+Ironwood Logistics,Coimbatore,Transportation,240000
+Silverline Logistics,Chennai,Transportation,425000
+Lotus Logistics,Madurai,Transportation,610000
+Redstone Logistics,Bengaluru,Transportation,795000
+Kaveri Logistics,Mumbai,Transportation,980000
+Northgate Logistics,Hyderabad,Transportation,165000
+Sunbeam Logistics,Pune,Transportation,350000
+Oakfield Logistics,Coimbatore,Transportation,535000
+Tidewater Logistics,Chennai,Transportation,720000
+Falcon Logistics,Madurai,Transportation,905000
+Greenleaf Logistics,Bengaluru,Transportation,90000
+Horizon Logistics,Mumbai,Transportation,275000
+Jasmine Logistics,Hyderabad,Transportation,460000
+Kestrel Logistics,Pune,Transportation,645000
+Lakeview Logistics,Coimbatore,Transportation,830000
+Monsoon Logistics,Chennai,Transportation,1015000
+Nimbus Logistics,Madurai,Transportation,200000
+Orchid Logistics,Bengaluru,Transportation,385000
+Palmyra Logistics,Mumbai,Transportation,570000
+Quartz Logistics,Hyderabad,Transportation,755000
+Riverbend Logistics,Pune,Transportation,940000
+Saffron Logistics,Coimbatore,Transportation,125000
+Tamarind Logistics,Chennai,Transportation,310000
+Umbra Logistics,Madurai,Transportation,495000
+Vaigai Logistics,Bengaluru,Transportation,680000
+Westbrook Logistics,Mumbai,Transportation,865000
+Yellowfin Logistics,Hyderabad,Transportation,50000
+Zephyr Logistics,Pune,Transportation,235000
+Amberly Logistics,Coimbatore,Transportation,420000
+Banyan Logistics,Chennai,Transportation,605000
+Copperhill Logistics,Madurai,Transportation,790000
+Driftwood Logistics,Bengaluru,Transportation,975000
+Everglen Logistics,Mumbai,Transportation,160000
+Foxglove Logistics,Hyderabad,Transportation,345000
+Granite Logistics,Pune,Transportation,530000
+Hazelnut Logistics,Coimbatore,Transportation,715000
+Indigo Logistics,Chennai,Transportation,900000
+Juniper Logistics,Madurai,Transportation,85000
+Kingfisher Logistics,Bengaluru,Transportation,270000
+Lavender Logistics,Mumbai,Transportation,455000
+Mapleton Logistics,Hyderabad,Transportation,640000
+Nutmeg Logistics,Pune,Transportation,825000
+Opaline Logistics,Coimbatore,Transportation,1010000
+Pinecrest Logistics,Chennai,Transportation,195000
+Quillon Logistics,Madurai,Transportation,380000

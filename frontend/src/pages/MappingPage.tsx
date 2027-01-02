@@ -1,4 +1,17 @@
-import { Alert, Autocomplete, Button, Code, Group, Loader, Select, SimpleGrid, Stack, Text, Title } from '@mantine/core'
+import {
+  Alert,
+  Autocomplete,
+  Button,
+  Code,
+  Group,
+  Loader,
+  Select,
+  SimpleGrid,
+  Stack,
+  Text,
+  ThemeIcon,
+  Title,
+} from '@mantine/core'
 import { useEffect, useState } from 'react'
 import { useParams } from 'react-router-dom'
 import { getConnection, getMappings, previewMappings, saveMappings, testConnection } from '../api'
@@ -94,45 +107,62 @@ function MappingPage() {
         dot, such as address.city
       </Text>
 
-      {rows.map((row, index) => (
-        <Group key={index} align="end">
-          <Autocomplete
-            label="Partner field"
-            placeholder="Pick or type"
-            data={partnerFields}
-            value={row.externalField}
-            onChange={(value) => changeRow(index, { ...row, externalField: value })}
-          />
-          <Select
-            label="Our field"
-            data={OUR_FIELDS}
-            allowDeselect={false}
-            value={row.localField}
-            onChange={(value) => changeRow(index, { ...row, localField: value ?? '' })}
-          />
-          <Select
-            label="Change"
-            data={TRANSFORMS}
-            allowDeselect={false}
-            value={row.transform}
-            onChange={(value) => changeRow(index, { ...row, transform: value ?? '' })}
-          />
-          <Button variant="light" color="red" onClick={() => removeRow(index)}>
-            Remove
-          </Button>
-        </Group>
-      ))}
+      <Group wrap="nowrap" align="flex-start">
+        <Stack>
+          {rows.map((row, index) => (
+            <Group key={index} align="end">
+              <Autocomplete
+                label="Partner field"
+                placeholder="Pick or type"
+                data={partnerFields}
+                value={row.externalField}
+                onChange={(value) => changeRow(index, { ...row, externalField: value })}
+              />
+              <Select
+                label="Our field"
+                data={OUR_FIELDS}
+                allowDeselect={false}
+                value={row.localField}
+                onChange={(value) => changeRow(index, { ...row, localField: value ?? '' })}
+              />
+              <Select
+                label="Change"
+                data={TRANSFORMS}
+                allowDeselect={false}
+                value={row.transform}
+                onChange={(value) => changeRow(index, { ...row, transform: value ?? '' })}
+              />
+              <Button variant="light" color="red" onClick={() => removeRow(index)}>
+                Remove
+              </Button>
+            </Group>
+          ))}
 
-      <Group>
-        <Button variant="light" onClick={addRow}>
-          Add row
-        </Button>
-        <Button variant="light" onClick={handlePreview} loading={busy}>
-          Preview
-        </Button>
-        <Button onClick={handleSave} loading={busy}>
-          Save
-        </Button>
+          <Group>
+            <Button variant="light" onClick={addRow}>
+              Add row
+            </Button>
+            <Button variant="light" onClick={handlePreview} loading={busy}>
+              Preview
+            </Button>
+            <Button onClick={handleSave} loading={busy}>
+              Save
+            </Button>
+          </Group>
+        </Stack>
+
+        {/* Shows where the data goes: from the partner to us. Only on wide screens */}
+        <Stack className="flow-card" align="center" mx="auto" visibleFrom="lg">
+          {connection.name === 'Salesforce' ? (
+            <img src="/salesforce-logo.png" alt="Salesforce" width={120} />
+          ) : (
+            <Title order={3}>{connection.name}</Title>
+          )}
+          <ThemeIcon radius="xl" size="lg">
+            ↓
+          </ThemeIcon>
+          <img src="/growfin-logo.png" alt="Growfin" width={90} />
+        </Stack>
       </Group>
 
       {errorMessage && <Alert color="red">{errorMessage}</Alert>}
