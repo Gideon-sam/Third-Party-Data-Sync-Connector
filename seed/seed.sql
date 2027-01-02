@@ -6,10 +6,12 @@ SET SESSION cte_max_recursion_depth = 100000;
 -- Also deletes their mappings, records, runs and errors (ON DELETE CASCADE)
 DELETE FROM connection WHERE name LIKE 'Seed company %';
 
--- active = FALSE, so the timer does not sync them
-INSERT INTO connection (name, base_url, resource_path, external_key_field, interval_minutes, active)
+-- 10080 minutes = 1 week, so the timer does not sync all 10 during a demo.
+-- last_sync_at is set at once, or the timer would think they never synced
+INSERT INTO connection (name, base_url, resource_path, external_key_field, interval_minutes, active, last_sync_at)
 WITH RECURSIVE numbers AS (SELECT 1 AS n UNION ALL SELECT n + 1 FROM numbers WHERE n < 10)
-SELECT CONCAT('Seed company ', n), 'http://fake-partner:9090', '/customers', 'id', 60, FALSE
+SELECT CONCAT('Seed company ', n), 'http://fake-partner:9090', '/customers', 'id', 10080, TRUE,
+       UTC_TIMESTAMP(6)
 FROM numbers;
 
 -- Number our connections 0 to 9, so we can share the rows between them
