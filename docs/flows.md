@@ -206,7 +206,7 @@ On the laptop it is a normal Node program. In Docker and on AWS it is a containe
 3. If Salesforce says 401 (no token, or too old), the bridge logs in and asks once more.
 4. It returns only the list of accounts.
 
-- It listens only on `127.0.0.1`, because it has no login of its own.
+- It has no login of its own. On the laptop it listens only on `127.0.0.1`, and in Docker its port is not open to the outside.
 - Salesforce allows an offset up to 2,000, so it is for small accounts lists.
 
 ## API
