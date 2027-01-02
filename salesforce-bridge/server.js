@@ -5,6 +5,9 @@
 const http = require('http');
 
 const PORT = 9091;
+// 127.0.0.1 = only this laptop may call it, because it has no login of its own.
+// In Docker we set 0.0.0.0, so the backend container can call it. The port stays closed to the outside
+const HOST = process.env.HOST || '127.0.0.1';
 const { SF_URL, SF_CLIENT_ID, SF_CLIENT_SECRET } = process.env;
 const FIELDS = 'Id, Name, BillingCity, Industry, AnnualRevenue';
 
@@ -68,5 +71,4 @@ const server = http.createServer((request, response) => {
   });
 });
 
-// 127.0.0.1 = only this laptop may call it, because it has no login of its own
-server.listen(PORT, '127.0.0.1', () => console.log('Salesforce bridge is ready on port ' + PORT));
+server.listen(PORT, HOST, () => console.log('Salesforce bridge is ready on port ' + PORT));

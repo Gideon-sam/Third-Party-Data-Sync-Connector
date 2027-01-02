@@ -6,6 +6,7 @@ Browser -> Load balancer (ALB) -> Server (EC2) -> Database (RDS MySQL)
                                    |- backend (Spring Boot)
                                    |- RabbitMQ
                                    |- fake partner
+                                   |- Salesforce bridge -> Salesforce
 ```
 
 | File | What it does |
@@ -29,13 +30,14 @@ cd aws
 DB_PASSWORD=... ADMIN_PASSWORD_HASH='...' bash create.sh
 ```
 
-The passwords are not in Git. The script puts them in the setup text of the server, so people who
-can open our AWS account can read them. For production they belong in Secrets Manager.
+No password is in Git. The Salesforce secret is encrypted in Parameter Store, and the server has a role
+that may read only that one. The database password and the admin hash are in the setup text of the
+server, so people who can open our AWS account can read them. For production they belong in Secrets Manager.
 
 ## Delete it
 
-In the AWS console, in this order: load balancer, target group, server, database, then the three
-`data-sync` security groups.
+In the AWS console, in this order: load balancer, target group, server, database, the three
+`data-sync` security groups, the role `data-sync-app`, and the parameter `/data-sync/salesforce`.
 
 ## What is simpler than production
 

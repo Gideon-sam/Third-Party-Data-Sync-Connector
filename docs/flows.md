@@ -199,6 +199,7 @@ and the demo, `MockPartnerClient` for fast tests without a network.
 ## Salesforce bridge (optional extra)
 
 A small server on port 9091. It makes Salesforce look like a normal partner, so the sync code does not change.
+On the laptop it is a normal Node program. In Docker and on AWS it is a container of its own.
 
 1. Our app asks for `/accounts?_page=2&_limit=100`.
 2. The bridge asks Salesforce for accounts with `LIMIT 100 OFFSET 100`, and sends its token.

@@ -16,6 +16,9 @@ JWT_SECRET=$(openssl rand -hex 32)
 ADMIN_USERNAME=admin
 ENV
 echo 'ADMIN_PASSWORD_HASH=ADMIN_HASH_HERE' >> .env
+# The Salesforce secret comes from Parameter Store. The server's role may read only this one
+docker run --rm --network host amazon/aws-cli ssm get-parameter --region ap-southeast-2 \
+  --name /data-sync/salesforce --with-decryption --query Parameter.Value --output text >> .env
 chmod 600 .env
 cat > docker-compose.override.yml <<'YML'
 services:
@@ -23,6 +26,7 @@ services:
   mysql: { profiles: ["local"] }
   rabbitmq: { restart: unless-stopped }
   fake-partner: { restart: unless-stopped }
+  salesforce-bridge: { restart: unless-stopped }
   backend:
     restart: unless-stopped
     environment: { MYSQL_HOST: "DB_HOST_HERE" }
@@ -32,7 +36,7 @@ services:
     restart: unless-stopped
     ports: ["80:80"]
 YML
-docker compose up -d --build --wait
+docker compose --profile salesforce up -d --build --wait
 set -a; . <(grep '^MYSQL_PASSWORD=' .env); set +a
 docker run --rm -e MYSQL_PWD="$MYSQL_PASSWORD" -v "$PWD/seed:/seed:ro" mysql:8.4 \
   sh -c 'mysql -h DB_HOST_HERE -u data_sync data_sync < /seed/seed.sql'

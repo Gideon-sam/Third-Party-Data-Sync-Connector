@@ -104,14 +104,17 @@ If the full app is running in Docker, stop it first: both use ports 8081 and 909
 ### Salesforce (optional)
 
 [salesforce-bridge](salesforce-bridge/server.js) lets the app read Salesforce accounts like any other partner.
-It is only for development, and not part of Docker Compose. In Salesforce, make an External Client App with the client
+In Salesforce, make an External Client App with the client
 credentials flow. Put its address, ID and secret in the `SF_` lines of `.env`, then run:
 
 ```
 node --env-file=.env salesforce-bridge/server.js
 ```
 
+In Docker, start it with `docker compose --profile salesforce up -d` instead.
+
 Add a connection: Base URL `http://localhost:9091`, Path `/accounts`, Key field `Id`.
+In Docker and on AWS the Base URL is `http://salesforce-bridge:9091`.
 [sample-accounts.csv](salesforce-bridge/sample-accounts.csv) has 247 made-up companies for Salesforce's Data Import Wizard.
 
 ## Tests
