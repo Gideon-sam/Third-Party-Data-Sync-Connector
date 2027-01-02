@@ -1,6 +1,7 @@
 @echo off
 rem Starts everything for development on Windows. Just double-click it.
 rem Docker Desktop must be running. Each server gets its own window: close the window to stop it.
+rem conhost = the classic console. Windows Terminal sometimes hangs here
 cd /d "%~dp0"
 
 docker compose up -d --wait mysql rabbitmq
@@ -10,10 +11,10 @@ if errorlevel 1 (
   exit /b 1
 )
 
-start "BACKEND 8081" /min /d backend cmd /k mvn spring-boot:run
-start "FAKE PARTNER 9090" /min cmd /k node fake-partner/server.js
-start "SALESFORCE BRIDGE 9091" /min cmd /k node --env-file=.env salesforce-bridge/server.js
-start "REACT 5173" /min /d frontend cmd /k npm run dev
+start "" /min /d backend conhost cmd /k "title BACKEND 8081 & mvn spring-boot:run"
+start "" /min conhost cmd /k "title FAKE PARTNER 9090 & node fake-partner/server.js"
+start "" /min conhost cmd /k "title SALESFORCE BRIDGE 9091 & node --env-file=.env salesforce-bridge/server.js"
+start "" /min /d frontend conhost cmd /k "title REACT 5173 & npm run dev"
 
 echo The backend needs about 1 minute. Then open http://localhost:5173
 pause

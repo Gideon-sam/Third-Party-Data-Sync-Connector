@@ -97,6 +97,12 @@
             <artifactId>spring-boot-starter-amqp</artifactId>
         </dependency>
 
+        <!-- Mail: an alert when RabbitMQ is down -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
         <!-- Quartz: runs the timer every minute -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

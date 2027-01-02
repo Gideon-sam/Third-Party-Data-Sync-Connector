@@ -1,6 +1,7 @@
 package com.growfin.datasync.messaging;
 
 import com.growfin.datasync.entity.SyncRun;
+import org.springframework.amqp.AmqpException;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -12,9 +13,11 @@ public class JobSender {
     private static final long CONFIRM_TIMEOUT_MS = 5000;
 
     private final RabbitTemplate rabbitTemplate;
+    private final AlertMailer alertMailer;
 
-    public JobSender(RabbitTemplate rabbitTemplate) {
+    public JobSender(RabbitTemplate rabbitTemplate, AlertMailer alertMailer) {
         this.rabbitTemplate = rabbitTemplate;
+        this.alertMailer = alertMailer;
     }
 
     // eg call is : jobSender.send("sync.main", run);
@@ -26,11 +29,16 @@ public class JobSender {
      * Waits until RabbitMQ says "I have it". Throws AmqpException if it does not.
      */
     public void send(String queue, SyncJob job) {
-        rabbitTemplate.invoke(rabbit -> {
-            rabbit.convertAndSend(queue, job);
-            rabbit.waitForConfirmsOrDie(CONFIRM_TIMEOUT_MS);
-            return null;
-        });
+        try {
+            rabbitTemplate.invoke(rabbit -> {
+                rabbit.convertAndSend(queue, job);
+                rabbit.waitForConfirmsOrDie(CONFIRM_TIMEOUT_MS);
+                return null;
+            });
+        } catch (AmqpException e) {
+            alertMailer.rabbitIsDown(job);
+            throw e;
+        }
     }
 }
 
